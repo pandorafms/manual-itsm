@@ -3016,6 +3016,9 @@ execution mode:</p>
 <li><strong>Cron</strong>: evaluated on each cron run, usually every five minutes.</li>
 <li><strong>Real time</strong>: evaluated when a ticket is created or edited.</li>
 </ul>
+<p>The <a href="../3.4-correo-y-soporte/#inbound-email-parsing-rules">inbound email parsing
+rules</a> run first: when the
+workflow is evaluated, the extracted priority and custom fields are already set.</p>
 <p>By default, only open tickets are checked. To include closed tickets, enable
 <strong>Check closed tickets when running workflow rules</strong> in <strong>Setup → Setup → Issue
 setup → Workflows</strong>.</p>

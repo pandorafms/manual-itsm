@@ -3835,9 +3835,12 @@ selector, linked field or checkbox. Only an administrator can define them.</p>
   case-sensitive.</li>
 </ul>
 <h2 id="group-management">Group management<a class="headerlink" href="#group-management" title="Permanent link">¶</a></h2>
-<p><strong>People → Groups Management</strong> is only visible to users with user-management
+<p><strong>People → Groups management</strong> is only visible to users with user-management
 permissions. They can manage their group or groups and always see the <strong>All</strong>
 group, which cannot be edited or deleted.</p>
+<p>The group form is split into four tabs: <em>General</em>, <em>Email queue</em>, <em>Email parsing
+rules</em> and <em>Email sending</em>. They all share the same <strong>Update</strong>. If validation
+fails on a hidden tab, the console jumps to it and shows the error.</p>
 <p>Tickets always belong to a group. A default user can be set for new tickets in the
 group; afterwards the user can escalate tickets within their group if they have
 permission.</p>
@@ -3904,12 +3907,17 @@ permission.</p>
 <p>Removing a user from a group also removes the profile associated with that group.
 If the user only had that profile, they are left without enough rights.</p>
 <h3 id="per-group-email-queues">Per-group email queues<a class="headerlink" href="#per-group-email-queues" title="Permanent link">¶</a></h3>
-<p><strong>People → Group management → Email → Email origin</strong> configures the email queues
+<p><strong>People → Groups management → Email → Email origin</strong> configures the email queues
 that create tickets. It requires a mail account configured in the console.</p>
 <p>Pandora ITSM can only download from one POP3 or IMAP account, so aliases are used
 on the mail server to separate destinations. Depending on the destination address,
 the ticket goes to one group or another, and the sender can be created
-automatically.</p>
+automatically. On <strong>Email queue</strong>, user creation options are only shown when
+<strong>Autocreate users</strong> is enabled.</p>
+<p>The <strong>Email parsing rules</strong> tab, available only in Enterprise, extracts data from
+the subject and the body and fills the ticket without copying and pasting. See
+<a href="../../parte-3/3.4-correo-y-soporte/#inbound-email-parsing-rules">3.4 Email and
+support</a>.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/group-email-queue.png" data-desc-position="bottom"><img alt="Group email queue" src="../../../assets/img/parte-02/group-email-queue.png"></a></p>
 <h2 id="teams">Teams<a class="headerlink" href="#teams" title="Permanent link">¶</a></h2>
 <p><strong>People → Teams</strong> lets you create work teams that group users from different

@@ -3836,9 +3836,13 @@ selector, campo enlazado o casilla. Solo un administrador puede definirlos.</p>
   distingue mayúsculas de minúsculas.</li>
 </ul>
 <h2 id="gestion-de-grupos">Gestión de grupos<a class="headerlink" href="#gestion-de-grupos" title="Permanent link">¶</a></h2>
-<p><strong>People → Groups Management</strong> solo es visible para usuarios con permiso de
+<p><strong>People → Groups management</strong> solo es visible para usuarios con permiso de
 gestión de usuarios. Pueden administrar su grupo o grupos, y siempre ven el grupo
 <strong>All</strong>, que no se puede editar ni borrar.</p>
+<p>El formulario del grupo se divide en cuatro pestañas: <em>General</em>, <em>Email queue</em>,
+<em>Email parsing rules</em> y <em>Email sending</em>. Todas comparten el mismo <strong>Update</strong>. Si
+una validación falla en una pestaña oculta, la consola salta a ella y muestra el
+error.</p>
 <p>Los tickets siempre pertenecen a un grupo. En el grupo se puede definir un
 usuario predeterminado para los tickets nuevos; después, el usuario puede
 escalarlos dentro de su grupo si tiene permiso.</p>
@@ -3905,12 +3909,17 @@ escalarlos dentro de su grupo si tiene permiso.</p>
 <p>Al quitar un usuario de un grupo se elimina también el perfil asociado a ese
 grupo. Si el usuario solo tenía ese perfil, se queda sin derechos suficientes.</p>
 <h3 id="colas-de-correo-por-grupo">Colas de correo por grupo<a class="headerlink" href="#colas-de-correo-por-grupo" title="Permanent link">¶</a></h3>
-<p><strong>People → Group management → Email → Email origin</strong> configura las colas de
+<p><strong>People → Groups management → Email → Email origin</strong> configura las colas de
 correo que crean tickets. Necesita una cuenta de correo configurada en la consola.</p>
 <p>Pandora ITSM solo puede descargar de una cuenta POP3 o IMAP, así que se usan
 alias en el servidor de correo para separar el destino. Según la dirección de
 destino, el ticket va a un grupo u otro, y se puede crear automáticamente el
-usuario que envía el correo.</p>
+usuario que envía el correo. En <strong>Email queue</strong>, las opciones de creación de
+usuarios solo se ven con <strong>Autocreate users</strong> activo.</p>
+<p>La pestaña <strong>Email parsing rules</strong>, disponible solo en Enterprise, permite
+extraer datos del asunto y del cuerpo y rellenar el ticket sin copiar y pegar.
+Se explica en <a href="../../parte-3/3.4-correo-y-soporte/#reglas-de-analisis-de-correo-entrante">3.4 Correo y
+soporte</a>.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/group-email-queue.png" data-desc-position="bottom"><img alt="Cola de correo de un grupo" src="../../assets/img/parte-02/group-email-queue.png"></a></p>
 <h2 id="teams">Teams<a class="headerlink" href="#teams" title="Permanent link">¶</a></h2>
 <p><strong>People → Teams</strong> permite crear equipos de trabajo que agrupan usuarios de

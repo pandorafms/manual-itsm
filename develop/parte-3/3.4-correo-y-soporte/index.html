@@ -1016,6 +1016,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reglas-de-analisis-de-correo-entrante" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reglas de análisis de correo entrante
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reglas de análisis de correo entrante">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#donde-se-configuran" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dónde se configuran
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#anatomia-de-una-regla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anatomía de una regla
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#como-se-convierte-el-texto-en-valor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se convierte el texto en valor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probar-las-reglas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Probar las reglas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creacion-respuesta-y-correlacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creación, respuesta y correlación
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#enmascarar-direcciones" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2954,6 +3037,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reglas-de-analisis-de-correo-entrante" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reglas de análisis de correo entrante
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reglas de análisis de correo entrante">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisitos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#donde-se-configuran" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dónde se configuran
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#anatomia-de-una-regla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anatomía de una regla
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#como-se-convierte-el-texto-en-valor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se convierte el texto en valor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#probar-las-reglas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Probar las reglas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creacion-respuesta-y-correlacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creación, respuesta y correlación
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#enmascarar-direcciones" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3070,6 +3236,9 @@ su cola:</p>
 <p>La combinación de <strong>Autocreate users</strong> y <strong>Grant access to users</strong> es cómoda y
 peligrosa a la vez: cualquiera que escriba al buzón puede convertirse en usuario.
 Actívala solo si el filtro de origen y el perímetro de la red lo justifican.</p>
+<p>La pestaña <strong>Email parsing rules</strong> permite extraer datos del asunto y del cuerpo
+y rellenar el ticket sin copiar y pegar. Se explica en <a href="#reglas-de-analisis-de-correo-entrante">Reglas de análisis de
+correo entrante</a>.</p>
 <h2 id="que-pasa-cuando-llega-un-correo">Qué pasa cuando llega un correo<a class="headerlink" href="#que-pasa-cuando-llega-un-correo" title="Permanent link">¶</a></h2>
 <ol>
 <li>Pandora ITSM lee el buzón configurado.</li>
@@ -3077,11 +3246,13 @@ Actívala solo si el filtro de origen y el perímetro de la red lo justifican.</
    de destino.</li>
 <li>Comprueba que el remitente encaja en <strong>Email origin</strong>.</li>
 <li>Si no hay coincidencia, el correo no se procesa.</li>
-<li>Si hay coincidencia, busca si el asunto o las cabeceras corresponden a un
+<li>Aplica las reglas de análisis al asunto y al cuerpo. Si el correo no es una
+   respuesta por las cabeceras, usa la clave de correlación para buscar un
    ticket existente.</li>
-<li>Si no existe, crea un ticket nuevo.</li>
-<li>Si existe, añade una unidad de trabajo, actualiza el ticket y registra el
-   cuerpo del correo como comentario.</li>
+<li>Si no existe, crea un ticket nuevo con los valores extraídos.</li>
+<li>Si existe, añade una unidad de trabajo, actualiza prioridad, SLA, campos
+   personalizados y etiquetas, y registra el cuerpo del correo como comentario.</li>
+<li>Ejecuta las reglas de workflow con los valores ya aplicados.</li>
 </ol>
 <p>En la creación, el ticket toma estos valores:</p>
 <ul>
@@ -3092,10 +3263,14 @@ Actívala solo si el filtro de origen y el perímetro de la red lo justifican.</
 <li><strong>Propietario</strong>: el usuario por defecto del grupo, si está definido.</li>
 <li><strong>Título</strong>: el asunto.</li>
 <li><strong>Descripción</strong>: el cuerpo.</li>
+<li><strong>Prioridad, estado, SLA, etiquetas y campos personalizados</strong>: los que fijen
+  las reglas de análisis; sin reglas, los valores por defecto de la cola.</li>
 <li><strong>Notificaciones</strong>: las direcciones <code>TO</code> y <code>CC</code> que no sean la dirección de la
   cola.</li>
 <li><strong>Adjuntos</strong>: los ficheros del mensaje.</li>
 </ul>
+<p>El asunto se guarda codificado, así que las comillas y el marcado no rompen la
+creación del ticket.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-03/email-queue-flow.png" data-desc-position="bottom"><img alt="Flujo de creación y actualización de tickets por correo" src="../../assets/img/parte-03/email-queue-flow.png"></a></p>
 <h2 id="actualizar-un-ticket-por-correo">Actualizar un ticket por correo<a class="headerlink" href="#actualizar-un-ticket-por-correo" title="Permanent link">¶</a></h2>
 <p>Se pueden modificar algunos campos con un bloque de texto en el cuerpo del
@@ -3148,6 +3323,153 @@ TIME_USED: 0.05
 [WORKUNIT]
 </code></pre></div>
 <p>Si no se indica, se toman 0,25 horas. Otra vez: la sintaxis manda.</p>
+<p>Si el sistema externo no habla <code>[INCIDENT]</code>, no hay que renunciar a los campos:
+las reglas de análisis pueden rellenarlos antes de que el correo llegue aquí.</p>
+<h2 id="reglas-de-analisis-de-correo-entrante">Reglas de análisis de correo entrante<a class="headerlink" href="#reglas-de-analisis-de-correo-entrante" title="Permanent link">¶</a></h2>
+<p>Hay clientes que no escriben tickets: escriben correos. Su sistema de turno mete
+el número de incidencia en el asunto y la prioridad en el cuerpo, con un formato
+que solo él entiende. Pandora ITSM puede leer ese formato y rellenar el ticket
+sin que nadie copie y pegue.</p>
+<p>Las reglas se configuran por grupo, en la pestaña <strong>Email parsing rules</strong>. Solo
+aparecen en la edición Enterprise y al editar un grupo que ya existe. El caso
+típico es un sistema externo que envía su número de incidencia en el asunto y la
+prioridad en el cuerpo.</p>
+<h3 id="requisitos">Requisitos<a class="headerlink" href="#requisitos" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edición</td>
+<td>Enterprise. La pestaña no está disponible en otras ediciones.</td>
+</tr>
+<tr>
+<td>Grupo</td>
+<td>Debe existir; la pestaña solo se muestra al editar un grupo.</td>
+</tr>
+<tr>
+<td>Tipo de ticket</td>
+<td>Los campos personalizados disponibles son los del <strong>Default ticket type</strong> del grupo.</td>
+</tr>
+<tr>
+<td>Buzón</td>
+<td>Una cola POP3/IMAP u OAuth configurada y procesando.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="donde-se-configuran">Dónde se configuran<a class="headerlink" href="#donde-se-configuran" title="Permanent link">¶</a></h3>
+<p><strong>People → Groups management → editar un grupo → Email parsing rules</strong>. El
+formulario del grupo se divide en cuatro pestañas: <em>General</em>, <em>Email queue</em>,
+<em>Email parsing rules</em> y <em>Email sending</em>. Todas pertenecen al mismo formulario:
+se guardan con un único <strong>Update</strong>, no hay un botón de guardado por pestaña.</p>
+<p>En la barra de acciones de la pestaña aparecen <strong>Add rule</strong> y <strong>Test rules</strong>; en
+las demás, no. Los campos personalizados que se ofrecen como destino son los del
+<strong>Default ticket type</strong> del grupo, que se elige en <em>Email queue</em>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-03/email-parsing-rules-tab.png" data-desc-position="bottom"><img alt="Pestaña Email parsing rules con varias reglas" src="../../assets/img/parte-03/email-parsing-rules-tab.png"></a></p>
+<h3 id="anatomia-de-una-regla">Anatomía de una regla<a class="headerlink" href="#anatomia-de-una-regla" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ticket field</strong></td>
+<td>Campo que se rellena: Title, Description, Priority, Status, Tags, SLA o un campo personalizado del tipo de ticket por defecto. <strong>Service</strong> no está disponible.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>De dónde se lee: Subject, Body o Fixed value. Con Fixed value desaparece el patrón y se escribe el valor fijo.</td>
+</tr>
+<tr>
+<td><strong>Pattern</strong></td>
+<td>Expresión regular sin delimitadores. Se usa el primer grupo entre paréntesis; si no hay grupos, la coincidencia completa. No distingue mayúsculas, admite UTF-8 y <code>^</code>/<code>$</code> se aplican a cada línea. Máximo 1000 caracteres.</td>
+</tr>
+<tr>
+<td><strong>Value map</strong></td>
+<td>Traducción opcional de texto extraído a valor del campo, por ejemplo <code>P4 → Low</code>. La comparación no distingue mayúsculas.</td>
+</tr>
+<tr>
+<td><strong>Default value</strong></td>
+<td>Valor que se usa al crear el ticket cuando el patrón no coincide o el valor no es válido para el campo. En las respuestas no se aplica.</td>
+</tr>
+<tr>
+<td><strong>Apply</strong></td>
+<td>On creation, On update o Both. Title, Description y Status solo se aplican al crear, aunque se elija actualización.</td>
+</tr>
+<tr>
+<td><strong>Correlation key</strong></td>
+<td>Marca el valor que identifica el ticket en el sistema externo. Solo para campos personalizados de texto o numéricos, con origen Subject o Body, y solo una regla activa por grupo.</td>
+</tr>
+<tr>
+<td><strong>Enabled</strong></td>
+<td>Activa o desactiva la regla sin borrarla. Las desactivadas se ven atenuadas y se ignoran.</td>
+</tr>
+</tbody>
+</table>
+<p>Las reglas se ordenan arrastrando el asa. Cuando varias reglas escriben el mismo
+campo, gana la última; en Tags se suman. La cruz de la esquina borra la regla.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-03/email-parsing-rule-editor.png" data-desc-position="bottom"><img alt="Editor de una regla con mapa de valores" src="../../assets/img/parte-03/email-parsing-rule-editor.png"></a></p>
+<h3 id="como-se-convierte-el-texto-en-valor">Cómo se convierte el texto en valor<a class="headerlink" href="#como-se-convierte-el-texto-en-valor" title="Permanent link">¶</a></h3>
+<ol>
+<li>Si el <strong>Value map</strong> tiene una entrada para el texto extraído, se usa esa.</li>
+<li>Si no, se convierte según el tipo de campo:</li>
+<li>Texto y textarea: tal cual.</li>
+<li>Numérico: número; se acepta coma decimal (<code>12,5</code>).</li>
+<li>Fecha: <code>Y-m-d</code>, <code>d/m/Y</code>, <code>d-m-Y</code>, <code>d.m.Y</code> o <code>Y/m/d</code>; se guarda como <code>Y-m-d</code>.</li>
+<li>Checkbox: <code>yes</code>, <code>true</code>, <code>on</code>, <code>x</code>, <code>1</code>, <code>si</code>, <code>ja</code> u <code>oui</code> lo marcan;
+     <code>no</code>, <code>false</code>, <code>off</code>, <code>0</code>, <code>nee</code>, <code>non</code> o <code>nein</code> lo desmarcan.</li>
+<li>Listas (prioridad, estado, SLA, combo): una opción cuyo nombre o valor
+     coincida.</li>
+<li>Etiquetas: nombres separados por comas o punto y coma; solo se asocian
+     etiquetas existentes.</li>
+<li>Campos enlazados: una opción válida para el valor del campo padre. Los
+     padres se evalúan antes que los hijos, sin importar el orden.</li>
+<li>Si no sale un valor válido, se aplica el <strong>Default value</strong> al crear. En una
+   respuesta, el campo se queda como estaba.</li>
+</ol>
+<h3 id="probar-las-reglas">Probar las reglas<a class="headerlink" href="#probar-las-reglas" title="Permanent link">¶</a></h3>
+<p><strong>Test rules</strong> abre un diálogo con asunto, cuerpo (texto o HTML) y un selector
+<em>New ticket</em> / <em>Reply to an existing ticket</em>. <strong>Run test</strong> evalúa las reglas que
+hay en pantalla, guardadas o no, y muestra por regla el texto extraído, el valor
+resultante y el resultado: aplicada, sin coincidencia o error. No guarda nada ni
+toca ningún ticket.</p>
+<p>El cuerpo HTML se convierte a texto antes de aplicar el patrón. En <em>New ticket</em>
+se ve también el valor por defecto cuando no hay coincidencia; en <em>Reply</em>, no.
+Las reglas desactivadas no se evalúan.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-03/email-parsing-test-rules.png" data-desc-position="bottom"><img alt="Diálogo Test rules" src="../../assets/img/parte-03/email-parsing-test-rules.png"></a></p>
+<h3 id="creacion-respuesta-y-correlacion">Creación, respuesta y correlación<a class="headerlink" href="#creacion-respuesta-y-correlacion" title="Permanent link">¶</a></h3>
+<p><strong>Ticket nuevo.</strong> Las reglas del grupo que recibe el correo rellenan el ticket
+antes de guardarlo, así que las reglas de workflow ya ven esos valores. Se lee el
+cuerpo completo: la parte HTML convertida a texto si existe; si no, la de texto
+plano. Las reglas <em>On creation</em> y <em>Both</em> sustituyen el título, la descripción, la
+prioridad, el estado y el SLA que pondría la cola; los campos personalizados
+sustituyen sus valores vacíos y las etiquetas se añaden. En la notificación de
+creación, <code>_priority_</code> y <code>_&lt;label&gt;_</code> salen con el valor extraído.</p>
+<p><strong>Respuesta.</strong> Si el correo se reconoce como respuesta por las cabeceras o por la
+clave de correlación, las reglas <em>On update</em> y <em>Both</em> del grupo <strong>actual</strong> del
+ticket cambian prioridad, SLA y campos personalizados, y añaden etiquetas. Solo
+se lee el mensaje nuevo: el hilo citado se elimina como en el comentario de
+respuesta (Gmail, Outlook, Thunderbird y eM Client), además de los
+<code>&lt;blockquote&gt;</code> y las líneas que empiezan por <code>&gt;</code>. Título, descripción y estado no
+cambian nunca en una respuesta, y no se usan valores por defecto: si la respuesta
+no trae el dato, el campo se queda como está. Los campos personalizados solo se
+escriben si el ticket sigue con el tipo de ticket del grupo. El cambio de
+prioridad queda en el historial y el workflow se ejecuta después.</p>
+<p><strong>Correlación.</strong> Si el correo no es una respuesta por las cabeceras, se evalúa la
+clave de correlación del grupo que lo recibe. Si el patrón coincide (un valor por
+defecto o fijo nunca correlaciona), el ticket más reciente de ese grupo con ese
+valor recibe el correo como respuesta. Un ticket cerrado se reabre; uno bloqueado
+no se toca. La correlación solo busca en el grupo que recibe el correo: un ticket
+movido a otro grupo sigue respondiéndose por cabeceras, pero no se localiza por
+la clave.</p>
+<p>Los errores de las reglas se escriben en el log y no impiden procesar el correo.</p>
 <h2 id="enmascarar-direcciones">Enmascarar direcciones<a class="headerlink" href="#enmascarar-direcciones" title="Permanent link">¶</a></h2>
 <p>Cuando se responde «a todos», el cuerpo del correo puede arrastrar direcciones de
 otras personas. En <strong>Setup → Setup → Issue setup → Email sending options →
@@ -3174,6 +3496,8 @@ a una política de datos decente.</p>
 <p>Después se introduce Client ID, Tenant ID y Secret en la configuración de SMTP
 y/o POP/IMAP de Pandora ITSM. Si cambian los permisos, hay que generar un secreto
 nuevo. Los secretos caducan; los correos que dependen de ellos, también.</p>
+<p>Los correos de solo texto ya no llegan con la descripción vacía: el cuerpo se
+pasa como partes plain/html, igual que con IMAP.</p>
 <p>El procedimiento detallado, incluido el consentimiento con usuario no administrador, está en <a href="../../anexos/a4-integracion-con-microsoft-365/">A4 Integración con Microsoft 365</a>.</p>
 <h2 id="problemas-frecuentes">Problemas frecuentes<a class="headerlink" href="#problemas-frecuentes" title="Permanent link">¶</a></h2>
 <table>
@@ -3203,6 +3527,10 @@ nuevo. Los secretos caducan; los correos que dependen de ellos, también.</p>
 <tr>
 <td>Los cambios por correo no se aplican</td>
 <td>Sintaxis <code>[INCIDENT]</code> incorrecta</td>
+</tr>
+<tr>
+<td>La prioridad o el número externo no se extraen</td>
+<td>No hay regla activa, el patrón no coincide o el campo no es del tipo de ticket por defecto</td>
 </tr>
 <tr>
 <td>Las respuestas se cortan mal</td>

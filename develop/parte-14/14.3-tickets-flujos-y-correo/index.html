@@ -2728,6 +2728,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-prioridad-o-el-numero-de-ticket-externo-no-se-extraen-del-correo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La prioridad o el número de ticket externo no se extraen del correo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#las-respuestas-se-cortan-mal" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2986,6 +2997,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-prioridad-o-el-numero-de-ticket-externo-no-se-extraen-del-correo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La prioridad o el número de ticket externo no se extraen del correo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#las-respuestas-se-cortan-mal" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3076,6 +3098,13 @@ quieres crear usuarios desde correo y con qué perfil; no lo dejes al azar. Ver
 <p>La sintaxis <code>[INCIDENT]</code> no es correcta o el usuario no tiene permisos sobre el
 ticket. El correo no adivina: si la orden no está bien escrita, se ignora. Detalle
 en <a href="../../parte-3/3.4-correo-y-soporte/">3.4 Correo y soporte</a>.</p>
+<h2 id="la-prioridad-o-el-numero-de-ticket-externo-no-se-extraen-del-correo">La prioridad o el número de ticket externo no se extraen del correo<a class="headerlink" href="#la-prioridad-o-el-numero-de-ticket-externo-no-se-extraen-del-correo" title="Permanent link">¶</a></h2>
+<p>Revisa que la pestaña <strong>Email parsing rules</strong> exista (es Enterprise), que la
+regla esté activa, que el patrón case con el asunto o el cuerpo y que el campo
+destino pertenezca al <strong>Default ticket type</strong> del grupo. En una respuesta, si el
+dato no aparece, el campo se queda como estaba: no se aplica el valor por
+defecto. Detalle en <a href="../../parte-3/3.4-correo-y-soporte/#reglas-de-analisis-de-correo-entrante">3.4 Correo y
+soporte</a>.</p>
 <h2 id="las-respuestas-se-cortan-mal">Las respuestas se cortan mal<a class="headerlink" href="#las-respuestas-se-cortan-mal" title="Permanent link">¶</a></h2>
 <p>El <strong>Message delimiter</strong> está mal configurado. Ajusta el separador al cliente de
 correo que responde; no cambies el del servidor a ciegas. Ver

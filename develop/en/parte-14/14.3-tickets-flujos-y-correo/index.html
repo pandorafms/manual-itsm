@@ -2727,6 +2727,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#priority-or-external-ticket-number-is-not-extracted-from-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Priority or external ticket number is not extracted from email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#replies-are-cut-off" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2985,6 +2996,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#priority-or-external-ticket-number-is-not-extracted-from-email" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Priority or external ticket number is not extracted from email
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#replies-are-cut-off" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3074,6 +3096,13 @@ See <a href="../../parte-3/3.4-correo-y-soporte/">3.4 Email and support</a>.</p>
 <p>The <code>[INCIDENT]</code> syntax is wrong or the user has no permission on the ticket. Email
 does not guess: if the instruction is not well formed, it is ignored. Details in
 <a href="../../parte-3/3.4-correo-y-soporte/">3.4 Email and support</a>.</p>
+<h2 id="priority-or-external-ticket-number-is-not-extracted-from-email">Priority or external ticket number is not extracted from email<a class="headerlink" href="#priority-or-external-ticket-number-is-not-extracted-from-email" title="Permanent link">¶</a></h2>
+<p>Check that the <strong>Email parsing rules</strong> tab exists (it is Enterprise), that the
+rule is enabled, that the pattern matches the subject or the body and that the
+target field belongs to the group's <strong>Default ticket type</strong>. On a reply, if the
+data is missing, the field stays as it was: the default value is not applied.
+Details in <a href="../../parte-3/3.4-correo-y-soporte/#inbound-email-parsing-rules">3.4 Email and
+support</a>.</p>
 <h2 id="replies-are-cut-off">Replies are cut off<a class="headerlink" href="#replies-are-cut-off" title="Permanent link">¶</a></h2>
 <p>The <strong>Message delimiter</strong> is misconfigured. Adjust the separator to the mail client
 that replies; do not change the server one blindly. See

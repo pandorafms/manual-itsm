@@ -2727,6 +2727,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-priorite-ou-le-numero-de-ticket-externe-nest-pas-extrait-du-courriel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La priorité ou le numéro de ticket externe n'est pas extrait du courriel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#les-reponses-sont-mal-coupees" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2985,6 +2996,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#la-priorite-ou-le-numero-de-ticket-externe-nest-pas-extrait-du-courriel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La priorité ou le numéro de ticket externe n'est pas extrait du courriel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#les-reponses-sont-mal-coupees" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3077,6 +3099,13 @@ profil ; ne le laissez pas au hasard. Voir
 <p>La syntaxe <code>[INCIDENT]</code> est incorrecte ou l'utilisateur n'a pas de permission sur le
 ticket. Le courriel ne devine pas : si l'ordre est mal écrit, il est ignoré. Détails
 dans <a href="../../parte-3/3.4-correo-y-soporte/">3.4 Courriel et support</a>.</p>
+<h2 id="la-priorite-ou-le-numero-de-ticket-externe-nest-pas-extrait-du-courriel">La priorité ou le numéro de ticket externe n'est pas extrait du courriel<a class="headerlink" href="#la-priorite-ou-le-numero-de-ticket-externe-nest-pas-extrait-du-courriel" title="Permanent link">¶</a></h2>
+<p>Vérifiez que l'onglet <strong>Email parsing rules</strong> existe (il est Enterprise), que la
+règle est active, que le motif correspond au sujet ou au corps et que le champ
+cible fait partie du <strong>Default ticket type</strong> du groupe. Dans une réponse, si la
+donnée manque, le champ reste tel quel : la valeur par défaut ne s'applique pas.
+Détails dans <a href="../../parte-3/3.4-correo-y-soporte/#regles-danalyse-du-courrier-entrant">3.4 Courriel et
+support</a>.</p>
 <h2 id="les-reponses-sont-mal-coupees">Les réponses sont mal coupées<a class="headerlink" href="#les-reponses-sont-mal-coupees" title="Permanent link">¶</a></h2>
 <p>Le <strong>Message delimiter</strong> est mal configuré. Ajustez le séparateur au client de
 messagerie qui répond ; ne changez pas celui du serveur à l'aveugle. Voir

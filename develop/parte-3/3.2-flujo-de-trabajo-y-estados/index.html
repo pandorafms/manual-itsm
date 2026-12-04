@@ -3019,6 +3019,9 @@ descripción y un modo de ejecución:</p>
 <li><strong>Cron</strong>: se evalúa en cada ejecución del cron, normalmente cada cinco minutos.</li>
 <li><strong>Tiempo real</strong>: se evalúa al crear o editar un ticket.</li>
 </ul>
+<p>Las <a href="../3.4-correo-y-soporte/#reglas-de-analisis-de-correo-entrante">reglas de análisis de correo entrante</a>
+se aplican antes: cuando el workflow se evalúa, la prioridad y los campos
+personalizados extraídos ya están puestos.</p>
 <p>Por defecto solo se comprueban los tickets abiertos. Para incluir los cerrados
 hay que activar <strong>Check closed tickets when running workflow rules</strong> en
 <strong>Setup → Setup → Issue setup → Workflows</strong>.</p>

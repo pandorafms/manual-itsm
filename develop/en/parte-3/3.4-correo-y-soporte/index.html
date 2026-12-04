@@ -1015,6 +1015,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#inbound-email-parsing-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inbound email parsing rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inbound email parsing rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-to-configure-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to configure them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rule-anatomy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule anatomy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-extracted-text-becomes-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the extracted text becomes a value
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing the rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creation-replies-and-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creation, replies and correlation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#masking-addresses" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2953,6 +3036,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#inbound-email-parsing-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inbound email parsing rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inbound email parsing rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-to-configure-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to configure them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rule-anatomy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule anatomy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-the-extracted-text-becomes-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the extracted text becomes a value
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testing-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing the rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creation-replies-and-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creation, replies and correlation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#masking-addresses" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3067,6 +3233,9 @@ stops receiving.</p>
 <p>Combining <strong>Autocreate users</strong> and <strong>Grant access to users</strong> is convenient and
 dangerous at the same time: anyone who writes to the mailbox can become a user.
 Enable it only if the origin filter and the network perimeter justify it.</p>
+<p>The <strong>Email parsing rules</strong> tab extracts data from the subject and the body and
+fills the ticket without copying and pasting. See <a href="#inbound-email-parsing-rules">Inbound email parsing
+rules</a>.</p>
 <h2 id="what-happens-when-an-email-arrives">What happens when an email arrives<a class="headerlink" href="#what-happens-when-an-email-arrives" title="Permanent link">¶</a></h2>
 <ol>
 <li>Pandora ITSM reads the configured mailbox.</li>
@@ -3074,10 +3243,13 @@ Enable it only if the origin filter and the network perimeter justify it.</p>
    address.</li>
 <li>It checks that the sender matches <strong>Email origin</strong>.</li>
 <li>If there is no match, the email is not processed.</li>
-<li>If there is a match, it looks for an existing ticket by subject or headers.</li>
-<li>If none exists, it creates a new ticket.</li>
-<li>If one exists, it adds a work unit, updates the ticket and records the email
-   body as a comment.</li>
+<li>It applies the parsing rules to the subject and the body. If the email is not
+   a reply by its headers, it uses the correlation key to look for an existing
+   ticket.</li>
+<li>If none exists, it creates a new ticket with the extracted values.</li>
+<li>If one exists, it adds a work unit, updates priority, SLA, custom fields and
+   tags, and records the email body as a comment.</li>
+<li>It runs the workflow rules with the values already applied.</li>
 </ol>
 <p>On creation, the ticket takes these values:</p>
 <ul>
@@ -3088,9 +3260,12 @@ Enable it only if the origin filter and the network perimeter justify it.</p>
 <li><strong>Owner</strong>: the group's default user, if defined.</li>
 <li><strong>Title</strong>: the subject.</li>
 <li><strong>Description</strong>: the body.</li>
+<li><strong>Priority, status, SLA, tags and custom fields</strong>: those set by the parsing
+  rules; without rules, the queue defaults.</li>
 <li><strong>Notifications</strong>: <code>TO</code> and <code>CC</code> addresses other than the queue address.</li>
 <li><strong>Attachments</strong>: the message files.</li>
 </ul>
+<p>The subject is stored encoded, so quotes and markup do not break ticket creation.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/email-queue-flow.png" data-desc-position="bottom"><img alt="Email ticket creation and update flow" src="../../../assets/img/parte-03/email-queue-flow.png"></a></p>
 <h2 id="updating-a-ticket-by-email">Updating a ticket by email<a class="headerlink" href="#updating-a-ticket-by-email" title="Permanent link">¶</a></h2>
 <p>Some fields can be changed with a text block in the message body:</p>
@@ -3143,6 +3318,155 @@ TIME_USED: 0.05
 [WORKUNIT]
 </code></pre></div>
 <p>If not specified, 0.25 hours are used. Again: syntax rules.</p>
+<p>If the external system does not speak <code>[INCIDENT]</code>, you do not have to give up
+the fields: parsing rules can fill them before the email gets here.</p>
+<h2 id="inbound-email-parsing-rules">Inbound email parsing rules<a class="headerlink" href="#inbound-email-parsing-rules" title="Permanent link">¶</a></h2>
+<p>Some customers do not write tickets: they write emails. Their ticketing system
+puts its incident number in the subject and the priority in the body, in a format
+only it understands. Pandora ITSM can read that format and fill the ticket
+without anyone copying and pasting.</p>
+<p>Rules are configured per group, on the <strong>Email parsing rules</strong> tab. They only
+appear in the Enterprise edition and when editing an existing group. The typical
+case is an external system that puts its incident number in the subject and the
+priority in the body.</p>
+<h3 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edition</td>
+<td>Enterprise. The tab is not available in other editions.</td>
+</tr>
+<tr>
+<td>Group</td>
+<td>It must exist; the tab is only shown when editing a group.</td>
+</tr>
+<tr>
+<td>Ticket type</td>
+<td>The available custom fields are those of the group's <strong>Default ticket type</strong>.</td>
+</tr>
+<tr>
+<td>Mailbox</td>
+<td>A POP3/IMAP or OAuth queue configured and processing.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-to-configure-them">Where to configure them<a class="headerlink" href="#where-to-configure-them" title="Permanent link">¶</a></h3>
+<p><strong>People → Groups management → edit a group → Email parsing rules</strong>. The group
+form is split into four tabs: <em>General</em>, <em>Email queue</em>, <em>Email parsing rules</em> and
+<em>Email sending</em>. They all belong to the same form: they are saved with a single
+<strong>Update</strong>; there is no save button per tab.</p>
+<p>The tab's action bar shows <strong>Add rule</strong> and <strong>Test rules</strong>; the other tabs do
+not. The custom fields offered as targets are those of the group's <strong>Default
+ticket type</strong>, selected on <em>Email queue</em>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/email-parsing-rules-tab.png" data-desc-position="bottom"><img alt="Email parsing rules tab with several rules" src="../../../assets/img/parte-03/email-parsing-rules-tab.png"></a></p>
+<h3 id="rule-anatomy">Rule anatomy<a class="headerlink" href="#rule-anatomy" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ticket field</strong></td>
+<td>Field to fill: Title, Description, Priority, Status, Tags, SLA or a custom field of the default ticket type. <strong>Service</strong> is not available.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>Where to read from: Subject, Body or Fixed value. With Fixed value the pattern disappears and the fixed value is written.</td>
+</tr>
+<tr>
+<td><strong>Pattern</strong></td>
+<td>Regular expression without delimiters. The first group in parentheses is used; without groups, the whole match. It is case-insensitive, accepts UTF-8 and <code>^</code>/<code>$</code> apply to each line. Maximum 1000 characters.</td>
+</tr>
+<tr>
+<td><strong>Value map</strong></td>
+<td>Optional translation from extracted text to field value, for example <code>P4 → Low</code>. Matching is case-insensitive.</td>
+</tr>
+<tr>
+<td><strong>Default value</strong></td>
+<td>Value used on ticket creation when the pattern does not match or the value is not valid for the field. It is not used on replies.</td>
+</tr>
+<tr>
+<td><strong>Apply</strong></td>
+<td>On creation, On update or Both. Title, Description and Status are only applied on creation, even if update is selected.</td>
+</tr>
+<tr>
+<td><strong>Correlation key</strong></td>
+<td>Marks the value that identifies the ticket in the external system. Only for text or numeric custom fields, with Subject or Body as source, and only one enabled rule per group.</td>
+</tr>
+<tr>
+<td><strong>Enabled</strong></td>
+<td>Enables or disables the rule without deleting it. Disabled rules are shown muted and ignored.</td>
+</tr>
+</tbody>
+</table>
+<p>Rules are ordered by dragging the handle. When several rules write the same
+field, the last one wins; tags are added. The cross in the corner deletes the
+rule.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/email-parsing-rule-editor.png" data-desc-position="bottom"><img alt="Rule editor with a value map" src="../../../assets/img/parte-03/email-parsing-rule-editor.png"></a></p>
+<h3 id="how-the-extracted-text-becomes-a-value">How the extracted text becomes a value<a class="headerlink" href="#how-the-extracted-text-becomes-a-value" title="Permanent link">¶</a></h3>
+<ol>
+<li>If the <strong>Value map</strong> has an entry for the extracted text, that value is used.</li>
+<li>Otherwise it is converted according to the field type:</li>
+<li>Text and textarea: as is.</li>
+<li>Numeric: a number; a decimal comma is accepted (<code>12,5</code>).</li>
+<li>Date: <code>Y-m-d</code>, <code>d/m/Y</code>, <code>d-m-Y</code>, <code>d.m.Y</code> or <code>Y/m/d</code>; stored as <code>Y-m-d</code>.</li>
+<li>Checkbox: <code>yes</code>, <code>true</code>, <code>on</code>, <code>x</code>, <code>1</code>, <code>si</code>, <code>ja</code> or <code>oui</code> check it;
+     <code>no</code>, <code>false</code>, <code>off</code>, <code>0</code>, <code>nee</code>, <code>non</code> or <code>nein</code> uncheck it.</li>
+<li>Lists (priority, status, SLA, combo): an option whose name or value
+     matches.</li>
+<li>Tags: names separated by commas or semicolons; only existing tags are
+     attached.</li>
+<li>Linked fields: an option valid for the parent field's value. Parents are
+     evaluated before children, regardless of order.</li>
+<li>If no valid value results, the <strong>Default value</strong> is applied on creation. On a
+   reply, the field stays as it was.</li>
+</ol>
+<h3 id="testing-the-rules">Testing the rules<a class="headerlink" href="#testing-the-rules" title="Permanent link">¶</a></h3>
+<p><strong>Test rules</strong> opens a dialog with a subject, a body (plain text or HTML) and a
+<em>New ticket</em> / <em>Reply to an existing ticket</em> selector. <strong>Run test</strong> evaluates the
+rules currently on screen, saved or not, and shows per rule the extracted text,
+the resulting value and the outcome: applied, no match or error. It saves nothing
+and touches no ticket.</p>
+<p>The HTML body is converted to text before the pattern is applied. In <em>New ticket</em>
+the default value is also shown when there is no match; in <em>Reply</em> it is not.
+Disabled rules are not evaluated.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/email-parsing-test-rules.png" data-desc-position="bottom"><img alt="Test rules dialog" src="../../../assets/img/parte-03/email-parsing-test-rules.png"></a></p>
+<h3 id="creation-replies-and-correlation">Creation, replies and correlation<a class="headerlink" href="#creation-replies-and-correlation" title="Permanent link">¶</a></h3>
+<p><strong>New ticket.</strong> The rules of the group that receives the email fill the ticket
+before it is saved, so workflow rules already see those values. The whole body is
+read: the HTML part converted to text if present; otherwise the plain text part.
+<em>On creation</em> and <em>Both</em> rules replace the title, description, priority, status
+and SLA that the queue would use; custom fields replace their empty defaults and
+tags are added. In the creation notification, <code>_priority_</code> and <code>_&lt;label&gt;_</code> carry
+the extracted value.</p>
+<p><strong>Reply.</strong> If the email is recognised as a reply by its headers or by the
+correlation key, the <em>On update</em> and <em>Both</em> rules of the ticket's <strong>current</strong>
+group change priority, SLA and custom fields, and add tags. Only the new message
+is read: the quoted thread is removed as for the reply comment (Gmail, Outlook,
+Thunderbird and eM Client), plus <code>&lt;blockquote&gt;</code> elements and lines starting with
+<code>&gt;</code>. Title, description and status never change on a reply, and default values
+are not used: if the reply does not carry the data, the field stays as it was.
+Custom fields are only written when the ticket still has the group's ticket type.
+The priority change is recorded in the ticket history and the workflow runs
+afterwards.</p>
+<p><strong>Correlation.</strong> If the email is not a reply by its headers, the correlation key
+of the group that receives it is evaluated. If the pattern matches (a default or
+fixed value never correlates), the most recent ticket in that group with that
+value receives the email as a reply. A closed ticket is reopened; a blocked one
+is left untouched. Correlation only looks in the group that receives the email: a
+ticket moved to another group can still be replied to by headers, but it is not
+found by the key.</p>
+<p>Rule errors are written to the log and do not stop the email from being
+processed.</p>
 <h2 id="masking-addresses">Masking addresses<a class="headerlink" href="#masking-addresses" title="Permanent link">¶</a></h2>
 <p>When someone replies "to all", the email body may carry other people's addresses.
 In <strong>Setup → Setup → Issue setup → Email sending options → Masking email
@@ -3168,6 +3492,8 @@ for a decent data policy.</p>
 <p>Then enter Client ID, Tenant ID and Secret in the SMTP and/or POP/IMAP
 configuration of Pandora ITSM. If permissions change, generate a new secret.
 Secrets expire; so do the emails that depend on them.</p>
+<p>Plain-text-only emails no longer arrive with an empty description: the body is
+passed as plain/html parts, as with IMAP.</p>
 <p>The detailed procedure, including non-administrator user consent, is in <a href="../../anexos/a4-integracion-con-microsoft-365/">A4 Microsoft 365 integration</a>.</p>
 <h2 id="common-problems">Common problems<a class="headerlink" href="#common-problems" title="Permanent link">¶</a></h2>
 <table>
@@ -3197,6 +3523,10 @@ Secrets expire; so do the emails that depend on them.</p>
 <tr>
 <td>Email changes are not applied</td>
 <td>Wrong <code>[INCIDENT]</code> syntax</td>
+</tr>
+<tr>
+<td>Priority or external number is not extracted</td>
+<td>No enabled rule, the pattern does not match or the field is not part of the default ticket type</td>
 </tr>
 <tr>
 <td>Replies are cut incorrectly</td>

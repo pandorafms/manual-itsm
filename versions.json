@@ -2,6 +2,11 @@
   {
     "version": "develop",
     "title": "develop",
+    "aliases": []
+  },
+  {
+    "version": "111",
+    "title": "111",
     "aliases": [
       "latest"
     ]

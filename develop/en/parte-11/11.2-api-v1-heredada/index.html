@@ -3936,6 +3936,11 @@ no matter how much old documentation mentions it.</p>
 <td>No</td>
 <td><code>info=version</code> returns the version without authentication.</td>
 </tr>
+<tr>
+<td><code>change_comma</code></td>
+<td>No</td>
+<td>Read and passed to some ticket functions, but the current code does not use it.</td>
+</tr>
 </tbody>
 </table>
 <p>The information call needs no user, password or authorised IP:</p>
@@ -4014,10 +4019,68 @@ it to be empty.</p>
 returned <code>401</code> before reaching here.</p>
 <hr>
 <h3 id="create_user">create_user<a class="headerlink" href="#create_user" title="Permanent link">¶</a></h3>
-<p>Creates a user and assigns a group and profile. <strong>Parameters:</strong> user (required),
-group (required), profile (required), email (optional), password (optional; if
-empty, the calling user's name is used), description (optional), real name
-(optional), external (<code>0</code> or <code>1</code>).</p>
+<p>Creates a user and assigns a group and profile.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>username</code></td>
+<td>Yes</td>
+<td>User name. Commas are sent as <code>:::</code> and reversed when saving.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>group_id</code></td>
+<td>Yes</td>
+<td>Group id.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>profile_id</code></td>
+<td>Yes</td>
+<td>Profile id.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>email</code></td>
+<td>No</td>
+<td>Email address; stored in the user’s <code>direccion</code> field.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>password</code></td>
+<td>No</td>
+<td>Password; if empty, the calling user’s name is used.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>description</code></td>
+<td>No</td>
+<td>Description. Commas are sent as <code>:::</code> and reversed when saving.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>realname</code></td>
+<td>No</td>
+<td>Real name.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>external</code></td>
+<td>No</td>
+<td><code>1</code> creates level <code>-1</code> (Standalone); any other value creates level <code>0</code> (grouped).</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=admin&amp;user_pass=adminpass&amp;op=create_user&amp;params=jorge,3,4,jorge@example.com,userpass,description,Jorge%20Surname,1
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> on success, <code>0</code> on failure. Requires <code>UM</code> permission.
@@ -4025,10 +4088,75 @@ empty, the calling user's name is used), description (optional), real name
 (grouped).</p>
 <hr>
 <h3 id="get_incidents">get_incidents<a class="headerlink" href="#get_incidents" title="Permanent link">¶</a></h3>
-<p>Lists tickets visible to the user. <strong>Parameters:</strong> search string, status, group
-(required; <code>1</code> for all), priority, inventory, owner, creator, ticket id and
-Pandora inventory id.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents&amp;params=day,-10,1,-1,0,admin,user1
+<p>Lists tickets visible to the user.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>string</code></td>
+<td>No</td>
+<td>Search string.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>status</code></td>
+<td>No</td>
+<td>Status: <code>0</code> all, <code>1</code> new, <code>2</code> unconfirmed, <code>3</code> assigned, <code>4</code> reopened, <code>5</code> pending closure, <code>6</code> pending third party, <code>7</code> closed, <code>-10</code> all except closed.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>id_group</code></td>
+<td>Yes</td>
+<td>Group id; <code>1</code> or <code>-1</code> for all.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>priority</code></td>
+<td>No</td>
+<td>Priority: <code>10</code>, <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> or <code>-1</code> for all.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>No</td>
+<td>Internal inventory id; <code>0</code> means no filter.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_user</code></td>
+<td>No</td>
+<td>Ticket owner.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_creator</code></td>
+<td>No</td>
+<td>Ticket creator.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>id_incident</code></td>
+<td>No</td>
+<td>Ticket id; <code>0</code> means no filter.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pandora_inventory_id</code></td>
+<td>No</td>
+<td>Inventory id in Pandora FMS (<code>tinventory.id_pandora</code>).</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents&amp;params=day,-10,1,-1,0,admin,user1,0,0
 </code></pre></div>
 <p>Statuses: <code>0</code> all, <code>1</code> new, <code>2</code> unconfirmed, <code>3</code> assigned, <code>4</code> reopened, <code>5</code>
 pending closure, <code>6</code> pending third party, <code>7</code> closed, <code>-10</code> all except closed.
@@ -4037,53 +4165,375 @@ Priorities: <code>10</code>, <code>0</code>, <code>1</code>, <code>2</code>, <co
 non-administrator only sees tickets they own or created.</p>
 <hr>
 <h3 id="user_exists_in_group">user_exists_in_group<a class="headerlink" href="#user_exists_in_group" title="Permanent link">¶</a></h3>
-<p>Checks whether a user belongs to one or more groups. <strong>Parameters:</strong> user,
-group1, group2…</p>
+<p>Checks whether a user belongs to one or more groups.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>username</code></td>
+<td>Yes</td>
+<td>User to check.</td>
+</tr>
+<tr>
+<td>1…n</td>
+<td><code>group_id</code></td>
+<td>Yes</td>
+<td>Group ids, one per <code>params</code> position (at least one).</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=user_exists_in_group&amp;params=test,4,5
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> or <code>0</code>. An administrator returns <code>1</code> without checking groups.</p>
 <hr>
 <h3 id="get_incident_details">get_incident_details<a class="headerlink" href="#get_incident_details" title="Permanent link">¶</a></h3>
-<p>Returns ticket details. <strong>Parameter:</strong> ticket id.</p>
+<p>Returns ticket details.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_details&amp;params=2
 </code></pre></div>
 <p><strong>Returns:</strong> CSV or XML with the ticket fields.</p>
 <hr>
 <h3 id="create_incident">create_incident<a class="headerlink" href="#create_incident" title="Permanent link">¶</a></h3>
-<p>Creates a ticket. <strong>Parameters:</strong> title (required), group (required), priority,
-description, inventories separated by <code>:</code>, ticket type, email copy, owner,
-parent ticket, status (required), <code>extra_data</code>, resolution, <code>extra_data2</code>,
-<code>extra_data3</code>, <code>extra_data4</code> and the type custom fields from position 15.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_incident&amp;params=Title,2,1,Description%20of%20the%20incident,1:2:3,1,copy@example.com,admin,0,1
+<p>Creates a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>title</code></td>
+<td>Yes</td>
+<td>Ticket title; a comma is sent as <code>:::</code>. An empty title aborts the call.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_group</code></td>
+<td>Yes</td>
+<td>Group id; requires <code>IW</code> permission.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>priority</code></td>
+<td>No</td>
+<td>Priority: <code>10</code>, <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code> or <code>4</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>No</td>
+<td>Ticket description; a comma is sent as <code>:::</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>No</td>
+<td>Internal inventory ids separated by <code>:</code>; <code>0</code> uses the group’s default inventory.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_incident_type</code></td>
+<td>No</td>
+<td>Ticket type id; <code>0</code> means no type.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>email_copy</code></td>
+<td>No</td>
+<td>Copy email; only stored if the user has <code>IM</code> permission, otherwise ignored.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>owner</code></td>
+<td>No</td>
+<td>Owner; empty uses the group’s default user (<code>id_user_default</code>).</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>id_parent</code></td>
+<td>No</td>
+<td>Parent ticket id; <code>0</code> or empty means no parent.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>status</code></td>
+<td>Yes</td>
+<td>Ticket status.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>extra_data</code></td>
+<td>No</td>
+<td>First ticket extra data field.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>resolution</code></td>
+<td>No</td>
+<td>Resolution; only stored when status is closed (<code>7</code>), otherwise forced to <code>0</code>.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>extra_data2</code></td>
+<td>No</td>
+<td>Second extra data field.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>extra_data3</code></td>
+<td>No</td>
+<td>Third extra data field.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>extra_data4</code></td>
+<td>No</td>
+<td>Fourth extra data field.</td>
+</tr>
+<tr>
+<td>15+</td>
+<td><code>custom_field_N</code></td>
+<td>Depends on type</td>
+<td>Custom fields for the type, from position 15 in <code>tincident_type_field.id</code> order; only non-empty values are stored and dates are converted to <code>Y-m-d</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_incident&amp;params=Title,2,1,Description%20of%20the%20incident,1:2:3,1,copy@example.com,admin,0,1,extra_data,0,extra_data2,extra_data3,extra_data4
 </code></pre></div>
 <p><strong>Returns:</strong> the created ticket id or <code>-1</code> on failure. Requires <code>IW</code>
 permission. An empty title aborts the call. A comma in the title or description
 is sent as <code>:::</code>.</p>
 <hr>
 <h3 id="update_incident">update_incident<a class="headerlink" href="#update_incident" title="Permanent link">¶</a></h3>
-<p>Updates a ticket. <strong>Parameters:</strong> id, title, description, epilogue, group,
-priority, resolution, status, owner, parent, type, <code>extra_data</code>,
-<code>extra_data2</code>, <code>extra_data3</code>, <code>extra_data4</code> and custom fields from position 15.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=update_incident&amp;params=4,new%20title,new%20description,new%20epilog,4,2,1,3,admin,0,6
+<p>Updates a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>title</code></td>
+<td>Yes</td>
+<td>Ticket title; an empty title aborts the update.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>description</code></td>
+<td>No</td>
+<td>Ticket description.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>epilog</code></td>
+<td>No</td>
+<td>Ticket epilogue.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_group</code></td>
+<td>No</td>
+<td>Group id.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>priority</code></td>
+<td>No</td>
+<td>Priority.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>resolution</code></td>
+<td>No</td>
+<td>Resolution; only stored when status is closed (<code>7</code>), otherwise forced to <code>0</code>.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>status</code></td>
+<td>No</td>
+<td>Ticket status.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>owner</code></td>
+<td>No</td>
+<td>Ticket owner.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>id_parent</code></td>
+<td>No</td>
+<td>Parent ticket id; only updated when it is neither <code>0</code> nor empty.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>id_incident_type</code></td>
+<td>No</td>
+<td>Ticket type id.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>extra_data</code></td>
+<td>No</td>
+<td>First ticket extra data field.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>extra_data2</code></td>
+<td>No</td>
+<td>Second extra data field.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>extra_data3</code></td>
+<td>No</td>
+<td>Third extra data field.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>extra_data4</code></td>
+<td>No</td>
+<td>Fourth extra data field.</td>
+</tr>
+<tr>
+<td>15+</td>
+<td><code>custom_field_N</code></td>
+<td>Depends on type</td>
+<td>Custom fields for the type from position 15, in the order of the <code>tincident_type_field</code> labels; dates are converted to <code>Y-m-d</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=update_incident&amp;params=4,new%20title,new%20description,new%20epilog,4,2,1,3,admin,0,6,extra_data,extra_data2,extra_data3,extra_data4
 </code></pre></div>
 <p><strong>Returns:</strong> update result. If the ticket is closed, the resolution is stored;
 otherwise it is forced to <code>0</code>. Only the owner, creator or an administrator can
 modify it.</p>
 <hr>
 <h3 id="delete_incident">delete_incident<a class="headerlink" href="#delete_incident" title="Permanent link">¶</a></h3>
-<p>Deletes a ticket. <strong>Parameter:</strong> ticket id.</p>
+<p>Deletes a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_incident&amp;params=3
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code>. Requires access to the ticket.</p>
 <hr>
 <h3 id="add_inventory_to_ticket">add_inventory_to_ticket<a class="headerlink" href="#add_inventory_to_ticket" title="Permanent link">¶</a></h3>
-<p>Links an inventory object to a ticket. <strong>Parameters:</strong> ticket id, inventory id.</p>
+<p>Links an inventory object to a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_inventory</code></td>
+<td>Yes</td>
+<td>Inventory id.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=add_inventory_to_ticket&amp;params=1,2
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> or <code>0</code>. Requires <code>VW</code> permission.</p>
 <hr>
 <h3 id="get_incident_tracking">get_incident_tracking<a class="headerlink" href="#get_incident_tracking" title="Permanent link">¶</a></h3>
-<p>Returns the ticket tracking history. <strong>Parameter:</strong> ticket id.</p>
+<p>Returns the ticket tracking history.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_tracking&amp;params=2
 </code></pre></div>
 <p><strong>Returns:</strong> CSV or XML with tracking records.</p>
@@ -4108,7 +4558,32 @@ modify it.</p>
 <hr>
 <h3 id="get_incident_fields">get_incident_fields<a class="headerlink" href="#get_incident_fields" title="Permanent link">¶</a></h3>
 <p>Returns the custom fields for a ticket type and, when a ticket is given, its
-values. <strong>Parameters:</strong> type id, ticket id (optional).</p>
+values.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident_type</code></td>
+<td>Yes</td>
+<td>Ticket type id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_incident</code></td>
+<td>No</td>
+<td>Ticket id; when given, adds each field’s value (<code>data</code>) for that ticket.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_fields&amp;params=4,32
 </code></pre></div>
 <p><strong>Returns:</strong> CSV, XML or JSON with the fields. Without a ticket, it only
@@ -4121,70 +4596,329 @@ returns the type definition.</p>
 <p><strong>Returns:</strong> CSV, XML or JSON with <code>id</code> and <code>name</code> for each type.</p>
 <hr>
 <h3 id="get_tickets_count">get_tickets_count<a class="headerlink" href="#get_tickets_count" title="Permanent link">¶</a></h3>
-<p>Counts tickets grouped by a column and period. <strong>Parameters:</strong> column, maximum
-days.</p>
+<p>Counts tickets grouped by a column and period.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>column</code></td>
+<td>Yes</td>
+<td>Column of <code>tincidencia</code> to group by, for example <code>id_grupo</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>max_days_age</code></td>
+<td>Yes</td>
+<td>Maximum number of days back; cast to integer.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_tickets_count&amp;params=id_grupo,30
 </code></pre></div>
 <p><strong>Returns:</strong> JSON with the count by group. It is the only call that always
 returns JSON, even if another <code>return_type</code> is requested.</p>
 <hr>
 <h3 id="get_incident_workunits">get_incident_workunits<a class="headerlink" href="#get_incident_workunits" title="Permanent link">¶</a></h3>
-<p>Lists the ticket work units. <strong>Parameter:</strong> ticket id.</p>
+<p>Lists the ticket work units.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_workunits&amp;params=3
 </code></pre></div>
 <p><strong>Returns:</strong> CSV, XML or JSON with the work units.</p>
 <hr>
 <h3 id="create_workunit">create_workunit<a class="headerlink" href="#create_workunit" title="Permanent link">¶</a></h3>
-<p>Adds a work unit to a ticket. <strong>Parameters:</strong> ticket id, description, hours,
-cost (<code>0</code> or <code>1</code>), public (<code>0</code> or <code>1</code>), profile id.</p>
+<p>Adds a work unit to a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>description</code></td>
+<td>Yes</td>
+<td>Description; commas are sent as <code>:::</code> and reversed.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>duration</code></td>
+<td>Yes</td>
+<td>Duration in hours.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>have_cost</code></td>
+<td>Yes</td>
+<td>Cost: <code>0</code> or <code>1</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>public</code></td>
+<td>Yes</td>
+<td>Public: <code>0</code> or <code>1</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_profile</code></td>
+<td>Yes</td>
+<td>Profile id.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_workunit&amp;params=1,Description,0.5,0,1,1
 </code></pre></div>
 <p><strong>Returns:</strong> <code>0</code> or an error message. It does not accept closed tickets or
 duplicate a work unit with the same description on the same ticket.</p>
 <hr>
 <h3 id="get_incident_files">get_incident_files<a class="headerlink" href="#get_incident_files" title="Permanent link">¶</a></h3>
-<p>Lists the ticket attachments. <strong>Parameter:</strong> ticket id.</p>
+<p>Lists the ticket attachments.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_files&amp;params=1
 </code></pre></div>
 <p><strong>Returns:</strong> CSV or XML with the attachments.</p>
 <hr>
 <h3 id="download_file">download_file<a class="headerlink" href="#download_file" title="Permanent link">¶</a></h3>
-<p>Downloads an attachment. <strong>Parameter:</strong> attachment id.</p>
+<p>Downloads an attachment.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_attachment</code></td>
+<td>Yes</td>
+<td>Attachment id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=download_file&amp;params=32
 </code></pre></div>
 <p><strong>Returns:</strong> file content in Base64.</p>
 <hr>
 <h3 id="attach_file">attach_file<a class="headerlink" href="#attach_file" title="Permanent link">¶</a></h3>
-<p>Attaches a file to a ticket. <strong>Parameters:</strong> ticket id, name, size, description,
-Base64 content.</p>
+<p>Attaches a file to a ticket.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>filename</code></td>
+<td>Yes</td>
+<td>File name; spaces are converted to <code>_</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>filesize</code></td>
+<td>Yes</td>
+<td>File size in bytes.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>Yes</td>
+<td>File description.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>content</code></td>
+<td>Yes</td>
+<td>Base64 content; <code>&amp;#x20;</code> is converted to <code>+</code> before decoding.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=attach_file&amp;params=1,example.txt,234,File%20of%20example,aW50ZWdyaWEgcm9ja3M=
 </code></pre></div>
 <p><strong>Returns:</strong> <code>0</code> on success, <code>-1</code> if it cannot write. If the file already exists
 on the ticket, it returns <code>0</code> without duplicating it.</p>
 <hr>
 <h3 id="delete_file">delete_file<a class="headerlink" href="#delete_file" title="Permanent link">¶</a></h3>
-<p>Deletes an attachment. <strong>Parameter:</strong> attachment id.</p>
+<p>Deletes an attachment.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_attachment</code></td>
+<td>Yes</td>
+<td>Attachment id.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_file&amp;params=32
 </code></pre></div>
 <p><strong>Returns:</strong> <code>0</code> on success, <code>-1</code> if the permission check fails, <code>-2</code> if it
 cannot delete the physical file.</p>
 <hr>
 <h3 id="validate_user">validate_user<a class="headerlink" href="#validate_user" title="Permanent link">¶</a></h3>
-<p>Checks user and password. <strong>Parameters:</strong> user, password.</p>
+<p>Checks user and password.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>user</code></td>
+<td>Yes</td>
+<td>User to validate.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>password</code></td>
+<td>Yes</td>
+<td>User password.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=validate_user&amp;params=jorge,jorge_pass
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> if correct, <code>0</code> if the user does not exist or is disabled, <code>-1</code>
 if the password is wrong.</p>
 <hr>
 <h3 id="delete_user">delete_user<a class="headerlink" href="#delete_user" title="Permanent link">¶</a></h3>
-<p>Deletes a user. <strong>Parameter:</strong> user.</p>
+<p>Deletes a user.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>username</code></td>
+<td>Yes</td>
+<td>User to delete.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_user&amp;params=pepe
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> or <code>0</code>. It does not allow deleting <code>admin</code>. Requires <code>UM</code>
 permission.</p>
 <hr>
 <h3 id="user_exists">user_exists<a class="headerlink" href="#user_exists" title="Permanent link">¶</a></h3>
-<p>Checks whether a user exists. <strong>Parameter:</strong> user.</p>
+<p>Checks whether a user exists.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>username</code></td>
+<td>Yes</td>
+<td>User to check.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=user_exists&amp;params=pepe
 </code></pre></div>
 <p><strong>Returns:</strong> <code>1</code> or <code>0</code>.</p>
@@ -4196,26 +4930,154 @@ permission.</p>
 <p><strong>Returns:</strong> CSV, XML or JSON with the identifiers.</p>
 <hr>
 <h3 id="get_groups">get_groups<a class="headerlink" href="#get_groups" title="Permanent link">¶</a></h3>
-<p>Lists visible groups. <strong>Optional parameter:</strong> <code>params=1</code> to include group 1.</p>
+<p>Lists visible groups.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>params</code></td>
+<td>No</td>
+<td>If sent non-empty (for example <code>1</code>), includes group 1 in the list.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_groups
 …/api.php?user=user&amp;user_pass=userpass&amp;op=get_groups&amp;params=1
 </code></pre></div>
 <p><strong>Returns:</strong> CSV, XML or JSON with <code>id</code> and <code>name</code> for each group.</p>
 <hr>
 <h3 id="get_stats">get_stats<a class="headerlink" href="#get_stats" title="Permanent link">¶</a></h3>
-<p>Returns a ticket metric. <strong>Parameters:</strong> metric, string, status, user, group,
-company, inventory, priority.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=sla_compliance
-…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=opened,,1
+<p>Returns a ticket metric.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>metric</code></td>
+<td>Yes</td>
+<td>Metric: <code>total_incidents</code>, <code>opened</code>, <code>closed</code>, <code>avg_life</code>, <code>sla_compliance</code>, <code>avg_scoring</code> or <code>avg_worktime</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>string</code></td>
+<td>No</td>
+<td>Search string; empty by default.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>status</code></td>
+<td>No</td>
+<td>Status; <code>closed</code> forces <code>7</code>, <code>opened</code> uses this value, <code>sla_compliance</code> forces <code>1,2,3,4,5</code> and <code>avg_life</code>/<code>avg_scoring</code> force <code>6,7</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>id_user</code></td>
+<td>No</td>
+<td>User; empty by default.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_group</code></td>
+<td>No</td>
+<td>Group; empty uses group <code>1</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_company</code></td>
+<td>No</td>
+<td>Company; empty uses <code>0</code>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_inventory</code></td>
+<td>No</td>
+<td>Inventory; empty uses <code>0</code>.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>priority</code></td>
+<td>No</td>
+<td>Priority; when omitted, no filter is applied.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_serial_number</code></td>
+<td>No</td>
+<td>Inventory serial number.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_id_building</code></td>
+<td>No</td>
+<td>Inventory building id.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_id_incident_type</code></td>
+<td>No</td>
+<td>Ticket type id.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_first_date</code></td>
+<td>No</td>
+<td>Filter start date.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_last_date</code></td>
+<td>No</td>
+<td>Filter end date.</td>
+</tr>
+</tbody>
+</table>
+<p>Parameters with position <code>URL</code> are sent in the query string, outside <code>params</code>.</p>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=opened,day,3,admin,1,0,0,2
+…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=total_incidents,,,admin,1,0,0,-1&amp;search_serial_number=SN-01&amp;search_id_building=3&amp;search_id_incident_type=2&amp;search_first_date=2026-01-01&amp;search_last_date=2026-12-31
 </code></pre></div>
 <p>Metrics: <code>total_incidents</code>, <code>opened</code>, <code>closed</code>, <code>avg_life</code>, <code>sla_compliance</code>,
 <code>avg_scoring</code> and <code>avg_worktime</code>. If no group is given, group 1 is used.</p>
 <p><strong>Returns:</strong> a CSV or XML value.</p>
 <hr>
 <h3 id="get_incidents_summary">get_incidents_summary<a class="headerlink" href="#get_incidents_summary" title="Permanent link">¶</a></h3>
-<p>Returns the summary by status. <strong>Optional parameter:</strong> <code>new</code>, <code>unconfirmed</code>,
-<code>assigned</code>, <code>reopened</code>, <code>verified</code>, <code>pending_third_person</code>, <code>closed</code>,
-<code>not_closed</code> or <code>total</code>.</p>
+<p>Returns the summary by status.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>field</code></td>
+<td>No</td>
+<td>Field: <code>new</code>, <code>unconfirmed</code>, <code>assigned</code>, <code>reopened</code>, <code>verified</code>, <code>pending_third_person</code>, <code>closed</code>, <code>not_closed</code> or <code>total</code>; empty returns all counters.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents_summary
 …/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents_summary&amp;params=not_closed
 </code></pre></div>
@@ -4246,53 +5108,372 @@ company, inventory, priority.</p>
 <p><strong>Returns:</strong> the identifier or an empty value.</p>
 <hr>
 <h3 id="get_invoice">get_invoice<a class="headerlink" href="#get_invoice" title="Permanent link">¶</a></h3>
-<p>Returns invoice data. <strong>Parameter:</strong> <code>bill_id</code>.</p>
+<p>Returns invoice data.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>bill_id</code></td>
+<td>Yes</td>
+<td>Invoice <code>bill_id</code> identifier.</td>
+</tr>
+</tbody>
+</table>
+<p>Passed as the single value of <code>params</code>; the API does not split it by <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_invoice&amp;params=140601_0071
 </code></pre></div>
 <p><strong>Returns:</strong> CSV or XML with the invoice.</p>
 <hr>
 <h3 id="create_invoice">create_invoice<a class="headerlink" href="#create_invoice" title="Permanent link">¶</a></h3>
-<p>Creates an invoice. <strong>Parameters:</strong> user, task, company, <code>bill_id</code>, concept,
-amount, tax, currency, description, locked, locking user, creation date, payment
-date, status, reference, internal note, type (<code>Submitted</code> or <code>Received</code>),
-language.</p>
+<p>Creates an invoice.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_user</code></td>
+<td>No</td>
+<td>Invoice user; when given, it must exist.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_task</code></td>
+<td>No</td>
+<td>Task id.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>id_company</code></td>
+<td>Yes</td>
+<td>Company id; cannot be empty.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>bill_id</code></td>
+<td>Yes</td>
+<td>Invoice identifier; must not be repeated.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>concept1</code></td>
+<td>Yes</td>
+<td>Concept; commas are sent as <code>:::</code> and reversed.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>amount1</code></td>
+<td>Yes</td>
+<td>Amount; cannot be empty.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>tax</code></td>
+<td>No</td>
+<td>Tax.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>currency</code></td>
+<td>Yes</td>
+<td>Currency, for example <code>EUR</code>; cannot be empty.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>description</code></td>
+<td>No</td>
+<td>Description; commas are sent as <code>:::</code> and reversed.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>locked</code></td>
+<td>No</td>
+<td>Lock; when true, <code>locked_id_user</code> must exist.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>locked_id_user</code></td>
+<td>No</td>
+<td>User locking the invoice; must exist when <code>locked</code> is active.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>invoice_create_date</code></td>
+<td>No</td>
+<td>Creation date; if empty, the current date and time are used.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>invoice_payment_date</code></td>
+<td>No</td>
+<td>Payment date; if empty, the current date and time are used.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>status</code></td>
+<td>No</td>
+<td>Status; if empty, <code>pending</code> is used.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>reference</code></td>
+<td>No</td>
+<td>Reference.</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>internal_note</code></td>
+<td>No</td>
+<td>Internal note.</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>invoice_type</code></td>
+<td>Yes</td>
+<td>Invoice type: <code>Submitted</code> or <code>Received</code>; cannot be empty.</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>id_language</code></td>
+<td>No</td>
+<td>Language; if empty, <code>en_GB</code> is used.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_invoice&amp;params=admin,,1,140601_0082,paso,3.00,,EUR,,,,,,paid,,,Submitted,
 </code></pre></div>
 <p><strong>Returns:</strong> status and message, for example <code>1,"invoice created"</code> or
 <code>0,"invalid billing id"</code>. Requires <code>CW</code> permission.</p>
 <hr>
 <h3 id="create_company">create_company<a class="headerlink" href="#create_company" title="Permanent link">¶</a></h3>
-<p>Creates a company. <strong>Parameters:</strong> name, address, tax id, role, country,
-manager, parent company.</p>
+<p>Creates a company.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>name</code></td>
+<td>Yes</td>
+<td>Company name; commas are sent as <code>:::</code> and reversed.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>address</code></td>
+<td>No</td>
+<td>Address; commas are sent as <code>:::</code> and reversed.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>fiscal_id</code></td>
+<td>No</td>
+<td>Tax id; empty is stored as <code>0</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>id_company_role</code></td>
+<td>No</td>
+<td>Company role id; empty is stored as <code>0</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>country</code></td>
+<td>No</td>
+<td>Country.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>manager</code></td>
+<td>No</td>
+<td>Manager user; when given, it must exist.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_parent</code></td>
+<td>No</td>
+<td>Parent company id; empty is stored as <code>0</code>.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_company&amp;params=Artica,AlbertoAguilera,12312312,1,Spain,admin,0
 </code></pre></div>
 <p><strong>Returns:</strong> the created company id. Requires <code>CW</code> permission; the manager must
 exist or be empty.</p>
 <hr>
 <h3 id="mark_created_incident">mark_created_incident<a class="headerlink" href="#mark_created_incident" title="Permanent link">¶</a></h3>
-<p>Marks the ticket creation record with extra information. <strong>Parameters:</strong> ticket
-id, text.</p>
+<p>Marks the ticket creation record with extra information.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>extra_info</code></td>
+<td>Yes</td>
+<td>Text stored in <code>extra_info</code> of the creation record.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=mark_created_incident&amp;params=10,External%20origin
 </code></pre></div>
 <p><strong>Returns:</strong> raw update result, without CSV or XML.</p>
 <hr>
 <h3 id="mark_updated_incident">mark_updated_incident<a class="headerlink" href="#mark_updated_incident" title="Permanent link">¶</a></h3>
-<p>Marks the ticket update record. <strong>Parameters:</strong> ticket id, text.</p>
+<p>Marks the ticket update record.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Yes</td>
+<td>Ticket id.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>extra_info</code></td>
+<td>Yes</td>
+<td>Text stored in <code>extra_info</code> of the update record.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=mark_updated_incident&amp;params=10,Updated%20by%20API
 </code></pre></div>
 <p><strong>Returns:</strong> raw update result.</p>
 <hr>
 <h3 id="ovo_manager">ovo_manager<a class="headerlink" href="#ovo_manager" title="Permanent link">¶</a></h3>
-<p>Specific OVO integration. <strong>Parameters:</strong> title, group, priority, description,
-inventory, type, extra information, group message.</p>
+<p>Specific OVO integration.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>title</code></td>
+<td>Yes</td>
+<td>Ticket title.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_group</code></td>
+<td>Yes</td>
+<td>Received but ignored: the call always uses group <code>11</code>; keep the position.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>priority</code></td>
+<td>Yes</td>
+<td>Priority; only <code>1</code> to <code>4</code> create or update tickets in the main flow.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>Yes</td>
+<td>Description.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>Yes</td>
+<td>Inventory id.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_incident_type</code></td>
+<td>Yes</td>
+<td>Ticket type id.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>info_extra</code></td>
+<td>Yes</td>
+<td>Extra information; stored in <code>extra_data</code> and used to look up an existing ticket.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>msg_group</code></td>
+<td>Yes</td>
+<td>Group message; with <code>AutoResolved</code> and a priority other than <code>1</code> to <code>4</code>, closes the ticket.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=ovo_manager&amp;params=Title,2,2,Description,10626,10,extra,msg
 </code></pre></div>
 <p>It uses group <code>11</code> and user <code>ovo</code> in a fixed way. <strong>Returns:</strong> a variable result
 depending on the updates it applies. It is not a general call.</p>
 <hr>
 <h3 id="reset_double_factor">reset_double_factor<a class="headerlink" href="#reset_double_factor" title="Permanent link">¶</a></h3>
-<p>Resets two-factor authentication. <strong>Parameter:</strong> encrypted hash in the console
-format (for administrators).</p>
+<p>Resets two-factor authentication.</p>
+<p><strong><code>params</code> parameters:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>hash</code></td>
+<td>Yes</td>
+<td>Encrypted hash in the console format; once decrypted it contains the timestamp, user, previous code and, optionally, <code>redirect_to_homepage</code>. For administrators the user must match, it must be within 15 minutes and the previous code must match.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=admin&amp;user_pass=adminpass&amp;op=reset_double_factor&amp;params=&lt;hash&gt;
 </code></pre></div>
 <p><strong>Returns:</strong> JSON with <code>status</code>. A normal user can only reset their own factor.</p>

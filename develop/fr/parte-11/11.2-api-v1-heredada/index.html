@@ -3936,6 +3936,11 @@ quelle que soit la documentation ancienne qui le mentionne.</p>
 <td>Non</td>
 <td><code>info=version</code> renvoie la version sans authentification.</td>
 </tr>
+<tr>
+<td><code>change_comma</code></td>
+<td>Non</td>
+<td>Lu et transmis à quelques fonctions de tickets, mais le code actuel ne l'utilise pas.</td>
+</tr>
 </tbody>
 </table>
 <p>L'appel d'information ne nécessite ni utilisateur, ni mot de passe, ni adresse IP
@@ -4016,10 +4021,68 @@ présent, même s'il peut être vide selon le format.</p>
 déjà renvoyé <code>401</code> avant d'arriver ici.</p>
 <hr>
 <h3 id="create_user">create_user<a class="headerlink" href="#create_user" title="Permanent link">¶</a></h3>
-<p>Crée un utilisateur et l'affecte à un groupe et un profil. <strong>Paramètres :</strong>
-utilisateur (obligatoire), groupe (obligatoire), profil (obligatoire), e-mail
-(facultatif), mot de passe (facultatif ; s'il est vide, le nom de l'appelant est
-utilisé), description (facultatif), nom réel (facultatif), externe (<code>0</code> ou <code>1</code>).</p>
+<p>Crée un utilisateur et l'affecte à un groupe et un profil.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>username</code></td>
+<td>Oui</td>
+<td>Nom d'utilisateur. Les virgules s'envoient comme <code>:::</code> et sont rétablies à l'enregistrement.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>group_id</code></td>
+<td>Oui</td>
+<td>Id du groupe.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>profile_id</code></td>
+<td>Oui</td>
+<td>Id du profil.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>email</code></td>
+<td>Non</td>
+<td>Adresse e-mail ; enregistrée dans le champ <code>direccion</code> de l'utilisateur.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>password</code></td>
+<td>Non</td>
+<td>Mot de passe ; s'il est vide, le nom de l'utilisateur appelant est utilisé.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>description</code></td>
+<td>Non</td>
+<td>Description. Les virgules s'envoient comme <code>:::</code> et sont rétablies à l'enregistrement.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>realname</code></td>
+<td>Non</td>
+<td>Nom réel.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>external</code></td>
+<td>Non</td>
+<td><code>1</code> crée le niveau <code>-1</code> (Standalone) ; toute autre valeur crée le niveau <code>0</code> (groupé).</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=admin&amp;user_pass=adminpass&amp;op=create_user&amp;params=jorge,3,4,jorge@example.com,userpass,description,Jorge%20Surname,1
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> en cas de succès, <code>0</code> en cas d'échec. Exige le droit <code>UM</code>.
@@ -4027,10 +4090,75 @@ utilisé), description (facultatif), nom réel (facultatif), externe (<code>0</c
 (groupé).</p>
 <hr>
 <h3 id="get_incidents">get_incidents<a class="headerlink" href="#get_incidents" title="Permanent link">¶</a></h3>
-<p>Liste les tickets visibles pour l'utilisateur. <strong>Paramètres :</strong> chaîne de
-recherche, état, groupe (obligatoire ; <code>1</code> pour tous), priorité, inventaire,
-propriétaire, créateur, id de ticket et id d'inventaire Pandora.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents&amp;params=day,-10,1,-1,0,admin,user1
+<p>Liste les tickets visibles pour l'utilisateur.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Chaîne de recherche.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>status</code></td>
+<td>Non</td>
+<td>État : <code>0</code> tous, <code>1</code> nouveau, <code>2</code> non confirmé, <code>3</code> assigné, <code>4</code> rouvert, <code>5</code> en attente de clôture, <code>6</code> en attente d'un tiers, <code>7</code> fermé, <code>-10</code> tous sauf fermés.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>id_group</code></td>
+<td>Oui</td>
+<td>Id du groupe ; <code>1</code> ou <code>-1</code> pour tous.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>priority</code></td>
+<td>Non</td>
+<td>Priorité : <code>10</code>, <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code> ou <code>-1</code> pour toutes.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>Non</td>
+<td>Id d'inventaire interne ; <code>0</code> sans filtre.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_user</code></td>
+<td>Non</td>
+<td>Propriétaire du ticket.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_creator</code></td>
+<td>Non</td>
+<td>Créateur du ticket.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>id_incident</code></td>
+<td>Non</td>
+<td>Id de ticket ; <code>0</code> sans filtre.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>pandora_inventory_id</code></td>
+<td>Non</td>
+<td>Id de l'inventaire dans Pandora FMS (<code>tinventory.id_pandora</code>).</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents&amp;params=day,-10,1,-1,0,admin,user1,0,0
 </code></pre></div>
 <p>États : <code>0</code> tous, <code>1</code> nouveau, <code>2</code> non confirmé, <code>3</code> assigné, <code>4</code> rouvert, <code>5</code>
 en attente de clôture, <code>6</code> en attente d'un tiers, <code>7</code> fermé, <code>-10</code> tous sauf
@@ -4039,57 +4167,376 @@ fermés. Priorités : <code>10</code>, <code>0</code>, <code>1</code>, <code>2</
 non-administrateur ne voit que les tickets dont il est propriétaire ou créateur.</p>
 <hr>
 <h3 id="user_exists_in_group">user_exists_in_group<a class="headerlink" href="#user_exists_in_group" title="Permanent link">¶</a></h3>
-<p>Vérifie si un utilisateur appartient à un ou plusieurs groupes. <strong>Paramètres :</strong>
-utilisateur, groupe1, groupe2…</p>
+<p>Vérifie si un utilisateur appartient à un ou plusieurs groupes.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>username</code></td>
+<td>Oui</td>
+<td>Utilisateur à vérifier.</td>
+</tr>
+<tr>
+<td>1…n</td>
+<td><code>group_id</code></td>
+<td>Oui</td>
+<td>Ids de groupe, un par position de <code>params</code> (au moins un).</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=user_exists_in_group&amp;params=test,4,5
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> ou <code>0</code>. Un administrateur renvoie <code>1</code> sans consulter les
 groupes.</p>
 <hr>
 <h3 id="get_incident_details">get_incident_details<a class="headerlink" href="#get_incident_details" title="Permanent link">¶</a></h3>
-<p>Renvoie le détail d'un ticket. <strong>Paramètre :</strong> id de ticket.</p>
+<p>Renvoie le détail d'un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_details&amp;params=2
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV ou XML avec les champs du ticket.</p>
 <hr>
 <h3 id="create_incident">create_incident<a class="headerlink" href="#create_incident" title="Permanent link">¶</a></h3>
-<p>Crée un ticket. <strong>Paramètres :</strong> titre (obligatoire), groupe (obligatoire),
-priorité, description, inventaires séparés par <code>:</code>, type de ticket, e-mail en
-copie, propriétaire, ticket parent, état (obligatoire), <code>extra_data</code>,
-résolution, <code>extra_data2</code>, <code>extra_data3</code>, <code>extra_data4</code> et les champs
-personnalisés du type à partir de la position 15.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_incident&amp;params=Title,2,1,Description%20of%20the%20incident,1:2:3,1,copy@example.com,admin,0,1
+<p>Crée un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>title</code></td>
+<td>Oui</td>
+<td>Titre du ticket ; une virgule s'envoie comme <code>:::</code>. Un titre vide annule l'appel.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_group</code></td>
+<td>Oui</td>
+<td>Id du groupe ; exige le droit <code>IW</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>priority</code></td>
+<td>Non</td>
+<td>Priorité : <code>10</code>, <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code> ou <code>4</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>Non</td>
+<td>Description du ticket ; une virgule s'envoie comme <code>:::</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>Non</td>
+<td>Ids d'inventaire interne séparés par <code>:</code> ; <code>0</code> utilise l'inventaire par défaut du groupe.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_incident_type</code></td>
+<td>Non</td>
+<td>Id du type de ticket ; <code>0</code> sans type.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>email_copy</code></td>
+<td>Non</td>
+<td>E-mail en copie ; n'est enregistré que si l'utilisateur possède le droit <code>IM</code>, sinon il est ignoré.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>owner</code></td>
+<td>Non</td>
+<td>Propriétaire ; vide utilise l'utilisateur par défaut du groupe (<code>id_user_default</code>).</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>id_parent</code></td>
+<td>Non</td>
+<td>Id du ticket parent ; <code>0</code> ou vide signifie qu'il n'y a pas de parent.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>status</code></td>
+<td>Oui</td>
+<td>État du ticket.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>extra_data</code></td>
+<td>Non</td>
+<td>Première donnée supplémentaire du ticket.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>resolution</code></td>
+<td>Non</td>
+<td>Résolution ; enregistrée uniquement si l'état est fermé (<code>7</code>), sinon elle est forcée à <code>0</code>.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>extra_data2</code></td>
+<td>Non</td>
+<td>Deuxième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>extra_data3</code></td>
+<td>Non</td>
+<td>Troisième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>extra_data4</code></td>
+<td>Non</td>
+<td>Quatrième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>15+</td>
+<td><code>custom_field_N</code></td>
+<td>Selon le type</td>
+<td>Champs personnalisés du type, à partir de la position 15 et dans l'ordre de <code>id</code> de <code>tincident_type_field</code> ; seules les valeurs non vides sont enregistrées et les dates sont converties en <code>Y-m-d</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_incident&amp;params=Title,2,1,Description%20of%20the%20incident,1:2:3,1,copy@example.com,admin,0,1,extra_data,0,extra_data2,extra_data3,extra_data4
 </code></pre></div>
 <p><strong>Renvoie :</strong> l'id du ticket créé ou <code>-1</code> en cas d'échec. Exige le droit <code>IW</code>.
 Un titre vide annule l'appel. Une virgule dans le titre ou la description
 s'envoie comme <code>:::</code>.</p>
 <hr>
 <h3 id="update_incident">update_incident<a class="headerlink" href="#update_incident" title="Permanent link">¶</a></h3>
-<p>Met à jour un ticket. <strong>Paramètres :</strong> id, titre, description, épilogue, groupe,
-priorité, résolution, état, propriétaire, parent, type, <code>extra_data</code>,
-<code>extra_data2</code>, <code>extra_data3</code>, <code>extra_data4</code> et champs personnalisés à partir de
-la position 15.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=update_incident&amp;params=4,new%20title,new%20description,new%20epilog,4,2,1,3,admin,0,6
+<p>Met à jour un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>title</code></td>
+<td>Oui</td>
+<td>Titre du ticket ; un titre vide annule la mise à jour.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>description</code></td>
+<td>Non</td>
+<td>Description du ticket.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>epilog</code></td>
+<td>Non</td>
+<td>Épilogue du ticket.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_group</code></td>
+<td>Non</td>
+<td>Id du groupe.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>priority</code></td>
+<td>Non</td>
+<td>Priorité.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>resolution</code></td>
+<td>Non</td>
+<td>Résolution ; enregistrée uniquement avec l'état fermé (<code>7</code>), sinon elle est forcée à <code>0</code>.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>status</code></td>
+<td>Non</td>
+<td>État du ticket.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>owner</code></td>
+<td>Non</td>
+<td>Propriétaire du ticket.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>id_parent</code></td>
+<td>Non</td>
+<td>Id du ticket parent ; n'est mis à jour que s'il n'est ni <code>0</code> ni vide.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>id_incident_type</code></td>
+<td>Non</td>
+<td>Id du type de ticket.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>extra_data</code></td>
+<td>Non</td>
+<td>Première donnée supplémentaire du ticket.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>extra_data2</code></td>
+<td>Non</td>
+<td>Deuxième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>extra_data3</code></td>
+<td>Non</td>
+<td>Troisième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>extra_data4</code></td>
+<td>Non</td>
+<td>Quatrième donnée supplémentaire.</td>
+</tr>
+<tr>
+<td>15+</td>
+<td><code>custom_field_N</code></td>
+<td>Selon le type</td>
+<td>Champs personnalisés du type à partir de la position 15, dans l'ordre des libellés de <code>tincident_type_field</code> ; les dates sont converties en <code>Y-m-d</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=update_incident&amp;params=4,new%20title,new%20description,new%20epilog,4,2,1,3,admin,0,6,extra_data,extra_data2,extra_data3,extra_data4
 </code></pre></div>
 <p><strong>Renvoie :</strong> résultat de la mise à jour. Si le ticket est fermé, la résolution
 est enregistrée ; sinon, elle est forcée à <code>0</code>. Seuls le propriétaire, le
 créateur ou un administrateur peuvent le modifier.</p>
 <hr>
 <h3 id="delete_incident">delete_incident<a class="headerlink" href="#delete_incident" title="Permanent link">¶</a></h3>
-<p>Supprime un ticket. <strong>Paramètre :</strong> id de ticket.</p>
+<p>Supprime un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_incident&amp;params=3
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code>. Exige l'accès au ticket.</p>
 <hr>
 <h3 id="add_inventory_to_ticket">add_inventory_to_ticket<a class="headerlink" href="#add_inventory_to_ticket" title="Permanent link">¶</a></h3>
-<p>Associe un objet d'inventaire à un ticket. <strong>Paramètres :</strong> id de ticket, id
-d'inventaire.</p>
+<p>Associe un objet d'inventaire à un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_inventory</code></td>
+<td>Oui</td>
+<td>Id de l'inventaire.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=add_inventory_to_ticket&amp;params=1,2
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> ou <code>0</code>. Exige le droit <code>VW</code>.</p>
 <hr>
 <h3 id="get_incident_tracking">get_incident_tracking<a class="headerlink" href="#get_incident_tracking" title="Permanent link">¶</a></h3>
-<p>Renvoie l'historique de suivi du ticket. <strong>Paramètre :</strong> id de ticket.</p>
+<p>Renvoie l'historique de suivi du ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_tracking&amp;params=2
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV ou XML avec les enregistrements de suivi.</p>
@@ -4114,7 +4561,32 @@ d'inventaire.</p>
 <hr>
 <h3 id="get_incident_fields">get_incident_fields<a class="headerlink" href="#get_incident_fields" title="Permanent link">¶</a></h3>
 <p>Renvoie les champs personnalisés d'un type de ticket et, si un ticket est
-indiqué, ses valeurs. <strong>Paramètres :</strong> id de type, id de ticket (facultatif).</p>
+indiqué, ses valeurs.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident_type</code></td>
+<td>Oui</td>
+<td>Id du type de ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_incident</code></td>
+<td>Non</td>
+<td>Id du ticket ; s'il est indiqué, ajoute la valeur (<code>data</code>) de chaque champ pour ce ticket.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_fields&amp;params=4,32
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV, XML ou JSON avec les champs. Sans ticket, seul le type est
@@ -4127,71 +4599,329 @@ renvoyé.</p>
 <p><strong>Renvoie :</strong> CSV, XML ou JSON avec <code>id</code> et <code>name</code> de chaque type.</p>
 <hr>
 <h3 id="get_tickets_count">get_tickets_count<a class="headerlink" href="#get_tickets_count" title="Permanent link">¶</a></h3>
-<p>Compte les tickets regroupés par colonne et période. <strong>Paramètres :</strong> colonne,
-nombre maximum de jours.</p>
+<p>Compte les tickets regroupés par colonne et période.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>column</code></td>
+<td>Oui</td>
+<td>Colonne de <code>tincidencia</code> par laquelle regrouper, par exemple <code>id_grupo</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>max_days_age</code></td>
+<td>Oui</td>
+<td>Nombre maximum de jours en arrière ; converti en entier.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_tickets_count&amp;params=id_grupo,30
 </code></pre></div>
 <p><strong>Renvoie :</strong> JSON avec le comptage par groupe. C'est le seul appel qui répond
 toujours en JSON, même si un autre <code>return_type</code> est demandé.</p>
 <hr>
 <h3 id="get_incident_workunits">get_incident_workunits<a class="headerlink" href="#get_incident_workunits" title="Permanent link">¶</a></h3>
-<p>Liste les unités de travail d'un ticket. <strong>Paramètre :</strong> id de ticket.</p>
+<p>Liste les unités de travail d'un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_workunits&amp;params=3
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV, XML ou JSON avec les unités.</p>
 <hr>
 <h3 id="create_workunit">create_workunit<a class="headerlink" href="#create_workunit" title="Permanent link">¶</a></h3>
-<p>Ajoute une unité de travail à un ticket. <strong>Paramètres :</strong> id de ticket,
-description, heures, coût (<code>0</code> ou <code>1</code>), public (<code>0</code> ou <code>1</code>), id de profil.</p>
+<p>Ajoute une unité de travail à un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>description</code></td>
+<td>Oui</td>
+<td>Description ; les virgules s'envoient comme <code>:::</code> et sont rétablies.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>duration</code></td>
+<td>Oui</td>
+<td>Durée en heures.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>have_cost</code></td>
+<td>Oui</td>
+<td>Coût : <code>0</code> ou <code>1</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>public</code></td>
+<td>Oui</td>
+<td>Publique : <code>0</code> ou <code>1</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_profile</code></td>
+<td>Oui</td>
+<td>Id du profil.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_workunit&amp;params=1,Description,0.5,0,1,1
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>0</code> ou un message d'erreur. N'accepte pas les tickets fermés et ne
 duplique pas une unité portant la même description sur le même ticket.</p>
 <hr>
 <h3 id="get_incident_files">get_incident_files<a class="headerlink" href="#get_incident_files" title="Permanent link">¶</a></h3>
-<p>Liste les pièces jointes du ticket. <strong>Paramètre :</strong> id de ticket.</p>
+<p>Liste les pièces jointes du ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incident_files&amp;params=1
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV ou XML avec les pièces jointes.</p>
 <hr>
 <h3 id="download_file">download_file<a class="headerlink" href="#download_file" title="Permanent link">¶</a></h3>
-<p>Télécharge une pièce jointe. <strong>Paramètre :</strong> id de pièce jointe.</p>
+<p>Télécharge une pièce jointe.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_attachment</code></td>
+<td>Oui</td>
+<td>Id de la pièce jointe.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=download_file&amp;params=32
 </code></pre></div>
 <p><strong>Renvoie :</strong> contenu du fichier en Base64.</p>
 <hr>
 <h3 id="attach_file">attach_file<a class="headerlink" href="#attach_file" title="Permanent link">¶</a></h3>
-<p>Joint un fichier à un ticket. <strong>Paramètres :</strong> id de ticket, nom, taille,
-description, contenu en Base64.</p>
+<p>Joint un fichier à un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>filename</code></td>
+<td>Oui</td>
+<td>Nom du fichier ; les espaces sont convertis en <code>_</code>.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>filesize</code></td>
+<td>Oui</td>
+<td>Taille du fichier en octets.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>Oui</td>
+<td>Description du fichier.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>content</code></td>
+<td>Oui</td>
+<td>Contenu en Base64 ; les <code>&amp;#x20;</code> sont convertis en <code>+</code> avant le décodage.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=attach_file&amp;params=1,example.txt,234,File%20of%20example,aW50ZWdyaWEgcm9ja3M=
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>0</code> en cas de succès, <code>-1</code> s'il ne peut pas écrire. Si le fichier
 existe déjà sur le ticket, renvoie <code>0</code> sans le dupliquer.</p>
 <hr>
 <h3 id="delete_file">delete_file<a class="headerlink" href="#delete_file" title="Permanent link">¶</a></h3>
-<p>Supprime une pièce jointe. <strong>Paramètre :</strong> id de pièce jointe.</p>
+<p>Supprime une pièce jointe.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>id_attachment</code></td>
+<td>Oui</td>
+<td>Id de la pièce jointe.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_file&amp;params=32
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>0</code> en cas de succès, <code>-1</code> si le contrôle de permission échoue,
 <code>-2</code> s'il ne peut pas supprimer le fichier physique.</p>
 <hr>
 <h3 id="validate_user">validate_user<a class="headerlink" href="#validate_user" title="Permanent link">¶</a></h3>
-<p>Vérifie l'utilisateur et le mot de passe. <strong>Paramètres :</strong> utilisateur, mot de
-passe.</p>
+<p>Vérifie l'utilisateur et le mot de passe.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>user</code></td>
+<td>Oui</td>
+<td>Utilisateur à valider.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>password</code></td>
+<td>Oui</td>
+<td>Mot de passe de l'utilisateur.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=validate_user&amp;params=jorge,jorge_pass
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> si correct, <code>0</code> si l'utilisateur n'existe pas ou est désactivé,
 <code>-1</code> si le mot de passe est incorrect.</p>
 <hr>
 <h3 id="delete_user">delete_user<a class="headerlink" href="#delete_user" title="Permanent link">¶</a></h3>
-<p>Supprime un utilisateur. <strong>Paramètre :</strong> utilisateur.</p>
+<p>Supprime un utilisateur.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>username</code></td>
+<td>Oui</td>
+<td>Utilisateur à supprimer.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=delete_user&amp;params=pepe
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> ou <code>0</code>. N'autorise pas la suppression de <code>admin</code>. Exige le
 droit <code>UM</code>.</p>
 <hr>
 <h3 id="user_exists">user_exists<a class="headerlink" href="#user_exists" title="Permanent link">¶</a></h3>
-<p>Vérifie si un utilisateur existe. <strong>Paramètre :</strong> utilisateur.</p>
+<p>Vérifie si un utilisateur existe.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>username</code></td>
+<td>Oui</td>
+<td>Utilisateur à vérifier.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=user_exists&amp;params=pepe
 </code></pre></div>
 <p><strong>Renvoie :</strong> <code>1</code> ou <code>0</code>.</p>
@@ -4203,18 +4933,129 @@ droit <code>UM</code>.</p>
 <p><strong>Renvoie :</strong> CSV, XML ou JSON avec les identifiants.</p>
 <hr>
 <h3 id="get_groups">get_groups<a class="headerlink" href="#get_groups" title="Permanent link">¶</a></h3>
-<p>Liste les groupes visibles. <strong>Paramètre facultatif :</strong> <code>params=1</code> pour inclure le
-groupe 1.</p>
+<p>Liste les groupes visibles.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>params</code></td>
+<td>Non</td>
+<td>S'il est envoyé non vide (par exemple <code>1</code>), inclut le groupe 1 dans la liste.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_groups
 …/api.php?user=user&amp;user_pass=userpass&amp;op=get_groups&amp;params=1
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV, XML ou JSON avec <code>id</code> et <code>name</code> de chaque groupe.</p>
 <hr>
 <h3 id="get_stats">get_stats<a class="headerlink" href="#get_stats" title="Permanent link">¶</a></h3>
-<p>Renvoie une métrique de tickets. <strong>Paramètres :</strong> métrique, chaîne, état,
-utilisateur, groupe, entreprise, inventaire, priorité.</p>
-<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=sla_compliance
-…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=opened,,1
+<p>Renvoie une métrique de tickets.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>metric</code></td>
+<td>Oui</td>
+<td>Métrique : <code>total_incidents</code>, <code>opened</code>, <code>closed</code>, <code>avg_life</code>, <code>sla_compliance</code>, <code>avg_scoring</code> ou <code>avg_worktime</code>.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>string</code></td>
+<td>Non</td>
+<td>Chaîne de recherche ; vide par défaut.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>status</code></td>
+<td>Non</td>
+<td>État ; <code>closed</code> force <code>7</code>, <code>opened</code> utilise cette valeur, <code>sla_compliance</code> force <code>1,2,3,4,5</code> et <code>avg_life</code>/<code>avg_scoring</code> forcent <code>6,7</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>id_user</code></td>
+<td>Non</td>
+<td>Utilisateur ; vide par défaut.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_group</code></td>
+<td>Non</td>
+<td>Groupe ; vide utilise le groupe <code>1</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_company</code></td>
+<td>Non</td>
+<td>Entreprise ; vide utilise <code>0</code>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_inventory</code></td>
+<td>Non</td>
+<td>Inventaire ; vide utilise <code>0</code>.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>priority</code></td>
+<td>Non</td>
+<td>Priorité ; si elle n'est pas indiquée, aucun filtre n'est appliqué.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_serial_number</code></td>
+<td>Non</td>
+<td>Numéro de série de l'inventaire.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_id_building</code></td>
+<td>Non</td>
+<td>Id du bâtiment de l'inventaire.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_id_incident_type</code></td>
+<td>Non</td>
+<td>Id du type de ticket.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_first_date</code></td>
+<td>Non</td>
+<td>Date de début du filtre.</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>search_last_date</code></td>
+<td>Non</td>
+<td>Date de fin du filtre.</td>
+</tr>
+</tbody>
+</table>
+<p>Les paramètres de position <code>URL</code> sont envoyés dans la chaîne de requête, en
+dehors de <code>params</code>.</p>
+<div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=opened,day,3,admin,1,0,0,2
+…/api.php?user=user&amp;user_pass=userpass&amp;op=get_stats&amp;params=total_incidents,,,admin,1,0,0,-1&amp;search_serial_number=SN-01&amp;search_id_building=3&amp;search_id_incident_type=2&amp;search_first_date=2026-01-01&amp;search_last_date=2026-12-31
 </code></pre></div>
 <p>Métriques : <code>total_incidents</code>, <code>opened</code>, <code>closed</code>, <code>avg_life</code>,
 <code>sla_compliance</code>, <code>avg_scoring</code> et <code>avg_worktime</code>. Si aucun groupe n'est
@@ -4222,9 +5063,26 @@ indiqué, le groupe 1 est utilisé.</p>
 <p><strong>Renvoie :</strong> une valeur CSV ou XML.</p>
 <hr>
 <h3 id="get_incidents_summary">get_incidents_summary<a class="headerlink" href="#get_incidents_summary" title="Permanent link">¶</a></h3>
-<p>Renvoie le résumé par état. <strong>Paramètre facultatif :</strong> <code>new</code>, <code>unconfirmed</code>,
-<code>assigned</code>, <code>reopened</code>, <code>verified</code>, <code>pending_third_person</code>, <code>closed</code>,
-<code>not_closed</code> ou <code>total</code>.</p>
+<p>Renvoie le résumé par état.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>field</code></td>
+<td>Non</td>
+<td>Champ : <code>new</code>, <code>unconfirmed</code>, <code>assigned</code>, <code>reopened</code>, <code>verified</code>, <code>pending_third_person</code>, <code>closed</code>, <code>not_closed</code> ou <code>total</code> ; vide renvoie tous les compteurs.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents_summary
 …/api.php?user=user&amp;user_pass=userpass&amp;op=get_incidents_summary&amp;params=not_closed
 </code></pre></div>
@@ -4255,24 +5113,216 @@ indiqué, le groupe 1 est utilisé.</p>
 <p><strong>Renvoie :</strong> l'identifiant ou une valeur vide.</p>
 <hr>
 <h3 id="get_invoice">get_invoice<a class="headerlink" href="#get_invoice" title="Permanent link">¶</a></h3>
-<p>Renvoie les données d'une facture. <strong>Paramètre :</strong> <code>bill_id</code>.</p>
+<p>Renvoie les données d'une facture.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td><code>bill_id</code></td>
+<td>Oui</td>
+<td>Identifiant <code>bill_id</code> de la facture.</td>
+</tr>
+</tbody>
+</table>
+<p>Transmis comme valeur unique de <code>params</code> ; l'API ne le divise pas par <code>token</code>.</p>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=get_invoice&amp;params=140601_0071
 </code></pre></div>
 <p><strong>Renvoie :</strong> CSV ou XML avec la facture.</p>
 <hr>
 <h3 id="create_invoice">create_invoice<a class="headerlink" href="#create_invoice" title="Permanent link">¶</a></h3>
-<p>Crée une facture. <strong>Paramètres :</strong> utilisateur, tâche, entreprise, <code>bill_id</code>,
-concept, montant, taxe, devise, description, verrouillage, utilisateur
-verrouillant, date de création, date de paiement, état, référence, note interne,
-type (<code>Submitted</code> ou <code>Received</code>), langue.</p>
+<p>Crée une facture.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_user</code></td>
+<td>Non</td>
+<td>Utilisateur de la facture ; s'il est indiqué, il doit exister.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_task</code></td>
+<td>Non</td>
+<td>Id de la tâche.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>id_company</code></td>
+<td>Oui</td>
+<td>Id de l'entreprise ; ne peut pas être vide.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>bill_id</code></td>
+<td>Oui</td>
+<td>Identifiant de la facture ; ne doit pas être répété.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>concept1</code></td>
+<td>Oui</td>
+<td>Concept ; les virgules s'envoient comme <code>:::</code> et sont rétablies.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>amount1</code></td>
+<td>Oui</td>
+<td>Montant ; ne peut pas être vide.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>tax</code></td>
+<td>Non</td>
+<td>Taxe.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>currency</code></td>
+<td>Oui</td>
+<td>Devise, par exemple <code>EUR</code> ; ne peut pas être vide.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>description</code></td>
+<td>Non</td>
+<td>Description ; les virgules s'envoient comme <code>:::</code> et sont rétablies.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>locked</code></td>
+<td>Non</td>
+<td>Verrouillage ; s'il est vrai, <code>locked_id_user</code> doit exister.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>locked_id_user</code></td>
+<td>Non</td>
+<td>Utilisateur qui verrouille la facture ; doit exister si <code>locked</code> est actif.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>invoice_create_date</code></td>
+<td>Non</td>
+<td>Date de création ; si elle est vide, la date et l'heure actuelles sont utilisées.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>invoice_payment_date</code></td>
+<td>Non</td>
+<td>Date de paiement ; si elle est vide, la date et l'heure actuelles sont utilisées.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>status</code></td>
+<td>Non</td>
+<td>État ; s'il est vide, <code>pending</code> est utilisé.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>reference</code></td>
+<td>Non</td>
+<td>Référence.</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>internal_note</code></td>
+<td>Non</td>
+<td>Note interne.</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>invoice_type</code></td>
+<td>Oui</td>
+<td>Type de facture : <code>Submitted</code> ou <code>Received</code> ; ne peut pas être vide.</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>id_language</code></td>
+<td>Non</td>
+<td>Langue ; si elle est vide, <code>en_GB</code> est utilisée.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_invoice&amp;params=admin,,1,140601_0082,paso,3.00,,EUR,,,,,,paid,,,Submitted,
 </code></pre></div>
 <p><strong>Renvoie :</strong> état et message, par exemple <code>1,"invoice created"</code> ou
 <code>0,"invalid billing id"</code>. Exige le droit <code>CW</code>.</p>
 <hr>
 <h3 id="create_company">create_company<a class="headerlink" href="#create_company" title="Permanent link">¶</a></h3>
-<p>Crée une entreprise. <strong>Paramètres :</strong> nom, adresse, identifiant fiscal, rôle,
-pays, manager, entreprise parente.</p>
+<p>Crée une entreprise.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>name</code></td>
+<td>Oui</td>
+<td>Nom de l'entreprise ; les virgules s'envoient comme <code>:::</code> et sont rétablies.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>address</code></td>
+<td>Non</td>
+<td>Adresse ; les virgules s'envoient comme <code>:::</code> et sont rétablies.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>fiscal_id</code></td>
+<td>Non</td>
+<td>Identifiant fiscal ; vide est enregistré comme <code>0</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>id_company_role</code></td>
+<td>Non</td>
+<td>Id du rôle d'entreprise ; vide est enregistré comme <code>0</code>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>country</code></td>
+<td>Non</td>
+<td>Pays.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>manager</code></td>
+<td>Non</td>
+<td>Utilisateur manager ; s'il est indiqué, il doit exister.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>id_parent</code></td>
+<td>Non</td>
+<td>Id de l'entreprise parente ; vide est enregistré comme <code>0</code>.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=create_company&amp;params=Artica,AlbertoAguilera,12312312,1,Spain,admin,0
 </code></pre></div>
 <p><strong>Renvoie :</strong> id de l'entreprise créée. Exige le droit <code>CW</code> ; le manager doit
@@ -4280,21 +5330,130 @@ exister ou être vide.</p>
 <hr>
 <h3 id="mark_created_incident">mark_created_incident<a class="headerlink" href="#mark_created_incident" title="Permanent link">¶</a></h3>
 <p>Marque l'enregistrement de création d'un ticket avec des informations
-supplémentaires. <strong>Paramètres :</strong> id de ticket, texte.</p>
+supplémentaires.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>extra_info</code></td>
+<td>Oui</td>
+<td>Texte enregistré dans <code>extra_info</code> de l'enregistrement de création.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=mark_created_incident&amp;params=10,External%20origin
 </code></pre></div>
 <p><strong>Renvoie :</strong> résultat brut de la mise à jour, sans CSV ni XML.</p>
 <hr>
 <h3 id="mark_updated_incident">mark_updated_incident<a class="headerlink" href="#mark_updated_incident" title="Permanent link">¶</a></h3>
-<p>Marque l'enregistrement de mise à jour d'un ticket. <strong>Paramètres :</strong> id de
-ticket, texte.</p>
+<p>Marque l'enregistrement de mise à jour d'un ticket.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>id_incident</code></td>
+<td>Oui</td>
+<td>Id du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>extra_info</code></td>
+<td>Oui</td>
+<td>Texte enregistré dans <code>extra_info</code> de l'enregistrement de mise à jour.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=mark_updated_incident&amp;params=10,Updated%20by%20API
 </code></pre></div>
 <p><strong>Renvoie :</strong> résultat brut de la mise à jour.</p>
 <hr>
 <h3 id="ovo_manager">ovo_manager<a class="headerlink" href="#ovo_manager" title="Permanent link">¶</a></h3>
-<p>Intégration OVO spécifique. <strong>Paramètres :</strong> titre, groupe, priorité,
-description, inventaire, type, information supplémentaire, message de groupe.</p>
+<p>Intégration OVO spécifique.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>title</code></td>
+<td>Oui</td>
+<td>Titre du ticket.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>id_group</code></td>
+<td>Oui</td>
+<td>Reçu mais ignoré : l'appel utilise toujours le groupe <code>11</code> ; conservez la position.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>priority</code></td>
+<td>Oui</td>
+<td>Priorité ; seules <code>1</code> à <code>4</code> créent ou mettent à jour des tickets dans le flux principal.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>description</code></td>
+<td>Oui</td>
+<td>Description.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>id_inventory</code></td>
+<td>Oui</td>
+<td>Id de l'inventaire.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>id_incident_type</code></td>
+<td>Oui</td>
+<td>Id du type de ticket.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>info_extra</code></td>
+<td>Oui</td>
+<td>Information supplémentaire ; enregistrée dans <code>extra_data</code> et utilisée pour rechercher un ticket existant.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>msg_group</code></td>
+<td>Oui</td>
+<td>Message de groupe ; avec <code>AutoResolved</code> et une priorité autre que <code>1</code> à <code>4</code>, ferme le ticket.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=user&amp;user_pass=userpass&amp;op=ovo_manager&amp;params=Title,2,2,Description,10626,10,extra,msg
 </code></pre></div>
 <p>Utilise le groupe <code>11</code> et l'utilisateur <code>ovo</code> de façon fixe. <strong>Renvoie :</strong> un
@@ -4302,8 +5461,26 @@ résultat variable selon les mises à jour appliquées. Ce n'est pas un appel
 général.</p>
 <hr>
 <h3 id="reset_double_factor">reset_double_factor<a class="headerlink" href="#reset_double_factor" title="Permanent link">¶</a></h3>
-<p>Réinitialise l'authentification à deux facteurs. <strong>Paramètre :</strong> hash chiffré au
-format de la console (pour les administrateurs).</p>
+<p>Réinitialise l'authentification à deux facteurs.</p>
+<p><strong>Paramètres de <code>params</code> :</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pos.</th>
+<th>Paramètre</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>hash</code></td>
+<td>Oui</td>
+<td>Hash chiffré au format de la console ; une fois déchiffré, il contient l'horodatage, l'utilisateur, le code précédent et, éventuellement, <code>redirect_to_homepage</code>. Pour les administrateurs, l'utilisateur doit correspondre, le délai doit être inférieur à 15 minutes et le code précédent doit correspondre.</td>
+</tr>
+</tbody>
+</table>
 <div class="highlight"><pre><span></span><code>…/api.php?user=admin&amp;user_pass=adminpass&amp;op=reset_double_factor&amp;params=&lt;hash&gt;
 </code></pre></div>
 <p><strong>Renvoie :</strong> JSON avec <code>status</code>. Un utilisateur normal ne peut réinitialiser que
